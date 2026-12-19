@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pulse Player</title>
+<style>
+:root{--bg:#0f141b;--panel:#161d27;--line:#243040;--text:#e8edf3;--dim:#8a99ab;--acc:#f2b134;--bad:#ff6b6b}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+input{background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%}
+input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 14px}
+button.pri{background:var(--acc);color:#1b1405;border-color:var(--acc);font-weight:600}
+.hide{display:none!important}
+#login{height:100%;display:grid;place-items:center}
+.card{width:420px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px}
+.card h1{margin:0 0 4px;font-size:24px}.card p{margin:0 0 18px;color:var(--dim)}
+.card label{display:block;margin:12px 0 4px;color:var(--dim);font-size:12px}
+.saved{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.saved div{display:flex;gap:8px;margin-top:8px}.saved .nm{flex:1;text-align:left}
+#err{color:var(--bad);margin-top:10px;min-height:18px}
+#app{height:100%;display:grid;grid-template-rows:48px 1fr}
+header{display:flex;align-items:center;gap:6px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+header b{margin-right:12px;color:var(--acc);font-size:16px}
+.tab{border:0;background:none;padding:8px 14px;color:var(--dim)}.tab.on{color:var(--text);box-shadow:inset 0 -2px var(--acc)}
+header .sp{flex:1}header input{width:240px;padding:6px 10px}
+main{display:grid;grid-template-columns:210px 1fr 480px;min-height:0}
+#cats{overflow:auto;border-right:1px solid var(--line);padding:8px 0}
+#cats button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:8px 14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cats button.on{background:#1d2735;color:var(--text);box-shadow:inset 3px 0 var(--acc)}
+#list{overflow:auto;padding:12px}
+#list.live .it{display:flex;align-items:center;gap:10px;padding:8px 10px}
+#list.live .it img{width:36px;height:36px;object-fit:contain}
+#list.poster{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;align-content:start}
+#list.poster .it img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#0b1016;border-radius:6px}
+#list.poster .it span{display:block;padding:6px 2px;font-size:12px}
+.it{cursor:pointer;border-radius:6px}.it:hover{background:#1d2735}
+.it.on{outline:2px solid var(--acc)}
+.sub{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ep{padding:8px 10px;border-radius:6px;cursor:pointer;display:block}.ep:hover{background:#1d2735}
+.ssn{color:var(--acc);margin:12px 0 4px;grid-column:1/-1}
+#side{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+video{width:100%;aspect-ratio:16/9;background:#000;display:block}
+#nfo{padding:14px;overflow:auto}#nfo h3{margin:0 0 6px}#nfo .d{color:var(--dim)}
+.msg{color:var(--dim);padding:24px;text-align:center}
+
+.screen{height:100%}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600}.brand svg{width:34px;height:34px}
+#pl,#home{padding:36px 48px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.top .r{display:flex;gap:10px;align-items:center;color:var(--dim)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.pc{position:relative;min-height:130px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px}
+.pc:hover{border-color:var(--acc)}.pc .h{color:var(--dim);font-size:12px;word-break:break-all}
+.pc .rm{position:absolute;top:8px;right:8px;padding:2px 8px;border:0;background:none;color:var(--dim)}
+.badge{margin-top:auto;align-self:flex-start;background:var(--acc);color:#1b1405;border-radius:10px;padding:1px 10px;font-size:12px;font-weight:600}
+.add{align-items:center;justify-content:center;color:var(--dim);font-size:15px}.add b{font-size:34px;color:var(--acc);font-weight:300}
+.note{margin-top:auto;color:var(--dim);text-align:center;padding-top:24px}
+.tiles{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:16px;max-height:560px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.tile:hover,.tile:focus-visible{border-color:var(--acc);background:#1d2735}
+.tile svg{width:44px;height:44px;fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tile.big{grid-column:span 2;grid-row:span 2;font-size:28px;background:linear-gradient(160deg,#2a2210,#161d27 70%);border-color:#5a4720}
+.tile.big svg{width:84px;height:84px}
+#modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center}
+.row{display:flex;gap:10px;margin-top:18px}.row button{flex:1}
+select{background:#0b1016;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px}
+.set{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;cursor:pointer}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#161d27"/><path d="M8 34h10l5-14 8 28 5-14h6" fill="none" stroke="#f2b134" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 23l11 11-11 11z" fill="#f2b134"/></symbol></svg>
+<section id="pl" class="screen"><div class="top"><div class="brand"><svg><use href="#lg"/></svg>Pulse Player</div><div class="r">Playlists</div></div>
+<div class="pgrid" id="pgrid"></div>
+<div class="note">Pulse Player is a media player. It does not include channels, movies or subscriptions.</div></section>
+<section id="home" class="screen hide"><div class="top"><div class="brand"><svg><use href="#lg"/></svg>Pulse</div><div class="r"><span id="who"></span><button id="exit">Exit</button></div></div>
+<div class="tiles">
+<button class="tile big" data-go="live"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/></svg>Live TV</button>
+<button class="tile" data-go="vod"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>Movies</button>
+<button class="tile" data-go="series"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M6 5h12M8 2h8"/></svg>Series</button>
+<button class="tile" data-go="pl"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Playlists</button>
+<button class="tile" data-go="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button>
+</div></section>
+<section id="set" class="screen hide" style="padding:36px 48px"><div class="top"><div class="brand"><svg><use href="#lg"/></svg>Settings</div><button data-go="home">Back</button></div>
+<div style="max-width:560px"><div class="set"><span>Live stream format</span><select id="fmt"><option value="hls">HLS (.m3u8)</option><option value="ts">MPEG-TS (.ts)</option></select></div>
+<div class="set"><span>Remove all saved playlists</span><button id="wipe">Remove</button></div>
+<div class="set"><span>Version</span><span style="color:var(--dim)">Pulse Player 1.1</span></div></div></section>
+<section id="app" class="hide">
+<header><svg class="logo" id="hm"><use href="#lg"/></svg>
+<button class="tab on" data-t="live">Live TV</button><button class="tab" data-t="vod">Movies</button><button class="tab" data-t="series">Series</button>
+<span class="sp"></span><input id="q" placeholder="Search"><button data-go="home">Home</button></header>
+<main><nav id="cats"></nav><div id="list" class="live"></div>
+<aside id="side"><video id="v" controls></video><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
+</section>
+<div id="modal" class="hide"><div class="card"><h1>Add playlist</h1><p>Xtream Codes login details from your provider.</p>
+<label>Playlist name</label><input id="f-name" placeholder="My IPTV">
+<label>Server URL</label><input id="f-url" placeholder="http://example.com:8080">
+<label>Username</label><input id="f-user" autocomplete="off">
+<label>Password</label><input id="f-pass" type="password" autocomplete="off">
+<div id="err"></div><div class="row"><button id="cancel">Cancel</button><button class="pri" id="go">Save and connect</button></div></div></div>
+<script src="node_modules/hls.js/dist/hls.min.js"></script>
+<script src="node_modules/mpegts.js/dist/mpegts.js"></script>
+<script>
+const $=s=>document.querySelector(s), v=$('#v');
+const store={get:()=>JSON.parse(localStorage.getItem('pulse_accts')||'[]'),set:a=>localStorage.setItem('pulse_accts',JSON.stringify(a))};
+let A=null,base='',tab='live',cache={},cat='all',query='',items=[],shown=0,hls=null,ts=null,exp='';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64=s=>{try{return decodeURIComponent(escape(atob(s)))}catch{return s||''}};
+const SCR=['pl','home','set','app'];
+function show(id){if(id!=='app')stop();SCR.forEach(s=>$('#'+s).classList.toggle('hide',s!==id))}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const t=g.dataset.go;
+ if(['live','vod','series'].includes(t)){show('app');setTab(t)}else show(t)});
+$('#hm').onclick=()=>show('home');$('#exit').onclick=()=>window.close();
+$('#fmt').value=localStorage.getItem('pulse_fmt')||'hls';$('#fmt').onchange=e=>localStorage.setItem('pulse_fmt',e.target.value);
+$('#wipe').onclick=()=>{if(confirm('Remove all saved playlists?')){store.set([]);renderSaved();show('pl')}};
+function renderSaved(){const a=store.get();
+ $('#pgrid').innerHTML=a.map((x,i)=>`<div class="pc" data-u="${i}" tabindex="0"><button class="rm" data-d="${i}" title="Remove">&times;</button><b>${esc(x.name||x.url)}</b><span class="h">${esc(x.url)}</span>${A&&A.url===x.url&&A.user===x.user?'<span class="badge">Connected</span>':''}</div>`).join('')+'<div class="pc add" id="addp" tabindex="0"><b>+</b>Add playlist</div>';}
+$('#pgrid').onclick=e=>{const d=e.target.dataset.d;if(d!=null){e.stopPropagation();const l=store.get();l.splice(d,1);store.set(l);renderSaved();return}
+ if(e.target.closest('#addp')){$('#err').textContent='';$('#modal').classList.remove('hide');$('#f-name').focus();return}
+ const c=e.target.closest('.pc[data-u]');if(c)connect(store.get()[c.dataset.u])};
+$('#cancel').onclick=()=>$('#modal').classList.add('hide');
+$('#go').onclick=()=>connect({name:$('#f-name').value.trim(),url:$('#f-url').value,user:$('#f-user').value.trim(),pass:$('#f-pass').value,save:true});
+async function api(action,extra=''){const r=await fetch(`${base}/player_api.php?username=${encodeURIComponent(A.user)}&password=${encodeURIComponent(A.pass)}${action?'&action='+action:''}${extra}`);
+ if(!r.ok)throw new Error('Server returned '+r.status);return r.json()}
+async function connect(a){
+ $('#err').textContent='';let u=a.url.trim().replace(/\/player_api\.php.*$/,'').replace(/\/+$/,'');
+ if(!u||!a.user||!a.pass){$('#err').textContent='Enter the server URL, username and password.';return}
+ if(!/^https?:\/\//i.test(u))u='http://'+u;A={...a,url:u};base=u;$('#go').textContent='Connecting…';
+ try{const j=await api('');if(!j.user_info||j.user_info.auth!=1)throw new Error('Login rejected. Check your username and password.');
+  if(a.save){const l=store.get().filter(x=>!(x.url===u&&x.user===a.user));l.unshift({name:a.name||u,url:u,user:a.user,pass:a.pass});store.set(l)}
+  const ex=j.user_info.exp_date;exp=ex&&ex!=='null'?new Date(ex*1000).toLocaleDateString():'No expiry';
+  $('#who').textContent=(a.name||u)+' · Expires: '+exp;
+  cache={};$('#modal').classList.add('hide');['f-name','f-url','f-user','f-pass'].forEach(i=>$('#'+i).value='');renderSaved();show('home')}
+ catch(e){A=null;const m=e.message.includes('fetch')?'Could not reach the server. Check the URL.':e.message;$('#err').textContent=m;if($('#modal').classList.contains('hide'))alert(m)}
+ $('#go').textContent='Save and connect'}
+const K={live:['get_live_categories','get_live_streams'],vod:['get_vod_categories','get_vod_streams'],series:['get_series_categories','get_series']};
+async function setTab(t){tab=t;cat='all';query='';$('#q').value='';
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('#list').innerHTML='<div class="msg">Loading…</div>';
+ try{if(!cache[t]){const [c,s]=await Promise.all([api(K[t][0]),api(K[t][1])]);cache[t]={cats:Array.isArray(c)?c:[],list:Array.isArray(s)?s:[]}}}
+ catch(e){$('#list').innerHTML='<div class="msg">Could not load: '+esc(e.message)+'</div>';return}
+ renderCats();renderList()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function renderCats(){const c=cache[tab].cats;$('#cats').innerHTML=`<button data-c="all" class="${cat==='all'?'on':''}">All</button>`+c.map(x=>`<button data-c="${esc(x.category_id)}" class="${cat==x.category_id?'on':''}">${esc(x.category_name)}</button>`).join('')}
+$('#cats').onclick=e=>{const c=e.target.dataset.c;if(c==null)return;cat=c;renderCats();renderList()};
+$('#q').oninput=e=>{query=e.target.value.toLowerCase();renderList()};
+
+function renderList(){const L=$('#list');L.className=tab==='live'?'live':'poster';L.scrollTop=0;
+ items=cache[tab].list.filter(x=>(cat==='all'||x.category_id==cat)&&(!query||(x.name||'').toLowerCase().includes(query)));shown=0;L.innerHTML='';
+ if(!items.length){L.className='';L.innerHTML='<div class="msg">Nothing found.</div>';return}more()}
+function more(){const L=$('#list');if(shown>=items.length)return;const sl=items.slice(shown,shown+120);shown+=sl.length;
+ const h=sl.map((x,i)=>{const img=x.stream_icon||x.cover||'';const idx=shown-sl.length+i;
+  return `<div class="it" data-i="${idx}"><img loading="lazy" src="${esc(img)}" onerror="this.style.visibility='hidden'">${tab==='live'?'':''}<span>${esc(x.name)}</span></div>`}).join('');
+ L.insertAdjacentHTML('beforeend',h)}
+$('#list').onscroll=e=>{const l=e.target;if(l.scrollTop+l.clientHeight>l.scrollHeight-300)more()};
+$('#list').onclick=e=>{const ep=e.target.closest('.ep');if(ep){playUrl(ep.dataset.u,false,{title:ep.dataset.n});return}
+ if(e.target.id==='back'){renderList();return}
+ const it=e.target.closest('.it');if(!it)return;const x=items[it.dataset.i];
+ document.querySelectorAll('.it.on').forEach(n=>n.classList.remove('on'));it.classList.add('on');
+ if(tab==='live')playLive(x);else if(tab==='vod')playUrl(`${base}/movie/${A.user}/${A.pass}/${x.stream_id}.${x.container_extension||'mp4'}`,false,{title:x.name,desc:x.rating?'Rating '+x.rating:''});
+ else openSeries(x)};
+
+async function openSeries(s){const L=$('#list');L.className='poster';L.innerHTML='<div class="msg">Loading…</div>';
+ try{const j=await api('get_series_info','&series_id='+s.series_id);const eps=j.episodes||{};
+  let h=`<div class="sub"><button id="back">Back</button><b>${esc(s.name)}</b></div>`;
+  Object.keys(eps).forEach(k=>{h+=`<div class="ssn">Season ${esc(k)}</div>`;
+   (Array.isArray(eps[k])?eps[k]:[]).forEach(e=>{h+=`<a class="ep" style="grid-column:1/-1" data-n="${esc(s.name+' S'+k+'E'+e.episode_num)}" data-u="${esc(`${base}/series/${A.user}/${A.pass}/${e.id}.${e.container_extension||'mp4'}`)}">${esc(e.episode_num)}. ${esc(e.title||'Episode')}</a>`})});
+  L.innerHTML=h;const p=j.info&&j.info.plot;if(p)info({title:s.name,desc:p})}
+ catch(e){L.innerHTML='<div class="msg">Could not load episodes.</div>'}}
+
+function stop(){if(hls){hls.destroy();hls=null}if(ts){ts.destroy();ts=null}v.pause();v.removeAttribute('src');v.load()}
+function info(o){$('#nfo').innerHTML=`<h3>${esc(o.title)}</h3><div class="d">${esc(o.desc||'')}</div>`}
+function playUrl(u,live,meta){stop();info(meta||{title:''});v.src=u;v.play().catch(()=>{});
+ v.onerror=()=>info({title:meta?.title||'',desc:'This stream could not be played. The format may be unsupported (try another title) or the server refused the connection.'})}
+function playLive(x){const m3=`${base}/live/${A.user}/${A.pass}/${x.stream_id}.m3u8`,t=`${base}/live/${A.user}/${A.pass}/${x.stream_id}.ts`;
+ stop();info({title:x.name,desc:'Loading guide…'});v.onerror=null;const pref=localStorage.getItem('pulse_fmt')||'hls';
+ const useTs=()=>{if(hls){hls.destroy();hls=null}if(!mpegts.isSupported())return;
+  ts=mpegts.createPlayer({type:'mpegts',isLive:true,url:t});ts.attachMediaElement(v);ts.load();ts.play().catch(()=>{});
+  ts.on(mpegts.Events.ERROR,()=>info({title:x.name,desc:'Channel unavailable right now.'}))};
+ if(pref==='ts')useTs();else if(Hls.isSupported()){hls=new Hls({maxBufferLength:20});hls.loadSource(m3);hls.attachMedia(v);
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
+  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)useTs()})}else useTs();
+ api('get_short_epg','&stream_id='+x.stream_id+'&limit=3').then(j=>{
+  const l=(j.epg_listings||[]).map(e=>{const s=new Date(e.start_timestamp*1000);return `${String(s.getHours()).padStart(2,'0')}:${String(s.getMinutes()).padStart(2,'0')}  ${b64(e.title)}`});
+  $('#nfo').innerHTML=`<h3>${esc(x.name)}</h3><div class="d">${l.length?l.map(esc).join('<br>'):'No guide data for this channel.'}</div>`}).catch(()=>info({title:x.name,desc:'No guide data for this channel.'}))}
+renderSaved();show('pl');
+</script></body></html>
