@@ -1,11 +1,17 @@
 # Pulse Player
 
+![Latest release](https://img.shields.io/github/v/release/djs122/PULSE-PLAYER)
+
 An open-source Windows media player for Xtream Codes IPTV services: live TV, movies and series, with support for multiple playlists.
 
 Pulse Player is only a player. It includes no channels, movies, playlists or subscriptions. Use it only with content you have the right to watch.
 
 ## Install
-Download `Pulse-Player-Setup-1.1.0.exe` from the [Releases](../../releases) page and run it. It installs to Program Files and appears in Windows Settings > Apps.
+[Download the latest installer](https://github.com/djs122/PULSE-PLAYER/releases/latest/download/Pulse-Player-Setup.exe), then run it. This link always points to the newest version, so these instructions never need updating.
+
+The installer puts Pulse Player in Program Files, adds Desktop and Start Menu shortcuts, and lists it under Settings > Apps. Windows SmartScreen may warn about an unsigned app: choose More info, then Run anyway.
+
+All releases are on the [Releases](../../releases) page.
 
 ## Build from source
 Requires Node.js 18 or newer.
@@ -14,8 +20,14 @@ Requires Node.js 18 or newer.
     npm start          # run in development
     npm run dist       # build the installer into dist/
 
-## Release
-Push a tag such as `v1.1.0` (it must match the version in package.json). GitHub Actions builds the installer and attaches it to a new release.
+## Release a new version
+1. Change `version` in package.json, for example to 1.6.0.
+2. Commit and push, then push a matching tag:
+
+       git tag v1.6.0
+       git push origin v1.6.0
+
+GitHub Actions builds the installer and publishes it to a new release automatically.
 
 ## Licenses
-Pulse Player is MIT licensed. It uses Electron (MIT), hls.js and mpegts.js (Apache-2.0).
+Pulse Player is MIT licensed. It uses Electron (MIT), hls.js and mpegts.js (Apache-2.0), and IBM Plex (SIL Open Font License).

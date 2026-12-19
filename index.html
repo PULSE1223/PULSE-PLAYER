@@ -74,15 +74,31 @@ video{width:100%;aspect-ratio:16/9;background:#000;display:block}
 .cats-chk{max-height:300px;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
 .cats-chk label{display:flex;gap:10px;align-items:center;margin:0;padding:6px 0;color:var(--text);font:13px Plex,sans-serif}.cats-chk input{width:auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.plw{display:flex;flex-direction:column;align-items:center;gap:36px;padding:64px 24px;overflow:auto}
+.pll{border:0;padding:0;align-items:center;text-align:center;gap:14px}.note{margin:0;max-width:360px}
+.plr{width:min(640px,100%);padding:0;max-width:none}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:40px 24px;overflow:auto}
+.hl{padding:0;align-items:center;text-align:center;width:min(720px,100%)}.hl .brand{justify-content:center}
+.idx{width:100%;margin-top:28px}.idx button{text-align:center;font-size:56px;padding:20px 0}
+.idx button:hover,.idx button:focus-visible{padding-left:0}
+.hr{border:0;padding:0;width:min(720px,100%);align-items:center}.hr>div:first-child{text-align:center}
+dl.m{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:auto auto;justify-content:center;gap:4px 48px;text-align:center}dl.m dd{text-align:center}
+.hr .nav{margin-top:8px;flex-direction:row;gap:28px;justify-content:center}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.hdr-l{justify-self:start}.tabs{display:flex}.hdr-r{display:flex;gap:10px;justify-self:end;align-items:center}
+main{grid-template-columns:320px 1fr 320px}
+#side{grid-column:2;grid-row:1;border-left:0;border-right:1px solid var(--line);overflow:auto}#list{grid-column:3;grid-row:1}
+#list.live .it{content-visibility:auto;contain-intrinsic-size:auto 54px}#list.live .it>span{flex:1;min-width:0}
+.it b{font-weight:400;display:block}.np{display:block;color:var(--dim);font-size:12px;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ih{display:flex;align-items:center;gap:14px;margin-bottom:14px}.ih h3{margin:0}.lg{width:40px;height:40px;object-fit:contain}
+.g{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}.g.now{color:var(--text)}.g i{display:block;height:2px;background:var(--acc);margin-top:6px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#161d27"/><path d="M8 34h10l5-14 8 28 5-14h6" fill="none" stroke="#f2b134" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 23l11 11-11 11z" fill="#f2b134"/></symbol></svg>
 <section id="pl" class="screen hide"><div class="plw"><div class="pll"><div class="brand"><img class="eico" alt="">Pulse Player</div><p class="note">A player for Xtream Codes services. It includes no channels, movies or subscriptions.</p></div><div class="plr"><div class="lab">playlists</div><div id="pgrid"></div></div></div></section>
 <section id="home" class="screen hide"><div class="hl"><div class="brand"><img class="eico" alt="">Pulse</div><div class="hname" id="hname"></div><nav class="idx"><button data-go="live">Live TV</button><button data-go="vod">Movies</button><button data-go="series">Series</button></nav></div><aside class="hr"><div><div class="lab">account</div><dl class="m"><dt>expires</dt><dd id="m-exp">-</dd><dt>connections</dt><dd id="m-con">-</dd><dt>status</dt><dd id="m-st">-</dd></dl></div><div class="nav"><button class="ln" data-go="pl">Playlists</button><button class="ln" data-go="set">Settings</button><button class="ln" id="exit">Exit</button></div></aside></section>
 <section id="set" class="screen hide"><div class="plw"><div class="pll"><div class="brand"><img class="eico" alt="">Settings</div><button class="ln" data-go="home">Back to home</button></div><div class="plr"><div class="lab">options</div><div class="sgrid" id="sgrid"></div></div></div></section>
 <section id="app" class="hide">
-<header><img class="eico logo" id="hm" alt="">
-<button class="tab on" data-t="live">Live TV</button><button class="tab" data-t="vod">Movies</button><button class="tab" data-t="series">Series</button>
-<span class="sp"></span><input id="q" placeholder="Search"><button data-go="home">Home</button></header>
+<header><div class="hdr-l"><img class="eico logo" id="hm" alt=""></div><div class="tabs"><button class="tab on" data-t="live">Live TV</button><button class="tab" data-t="vod">Movies</button><button class="tab" data-t="series">Series</button></div><div class="hdr-r"><input id="q" placeholder="Search"><button data-go="home">Home</button></div></header>
 <main><nav id="cats"></nav><div id="list" class="live"></div>
 <aside id="side"><video id="v" controls></video><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
 </section>
@@ -151,18 +167,18 @@ $('#cats').onclick=e=>{const c=e.target.dataset.c;if(c==null)return;const n=(cac
 $('#q').oninput=e=>{query=e.target.value.toLowerCase();renderList()};
 
 function renderList(){const L=$('#list');L.className=tab==='live'?'live':'poster';L.scrollTop=0;
- items=listFor();shown=0;L.innerHTML='';
+ items=listFor();shown=0;nq=[];L.innerHTML='';
  if(!items.length){L.className='';L.innerHTML='<div class="msg">Nothing found.</div>';return}more()}
 function more(){const L=$('#list');if(shown>=items.length)return;const sl=items.slice(shown,shown+120);shown+=sl.length;
  const h=sl.map((x,i)=>{const img=x.stream_icon||x.cover||'';const idx=shown-sl.length+i;
-  return `<div class="it" data-i="${idx}"><img loading="lazy" src="${esc(img)}" onerror="this.style.visibility='hidden'">${tab==='live'?'':''}<span>${esc(x.name)}</span></div>`}).join('');
- L.insertAdjacentHTML('beforeend',h)}
+  return `<div class="it" data-i="${idx}"><img loading="lazy" src="${esc(img)}" onerror="this.style.visibility='hidden'">${tab==='live'?`<span><b>${esc(x.name)}</b><em class="np"></em></span>`:`<span>${esc(x.name)}</span>`}</div>`}).join('');
+ L.insertAdjacentHTML('beforeend',h);if(tab==='live')L.querySelectorAll('.it:not([data-o])').forEach(n=>{n.dataset.o=1;io.observe(n)})}
 $('#list').onscroll=e=>{const l=e.target;if(l.scrollTop+l.clientHeight>l.scrollHeight-300)more()};
 $('#list').onclick=e=>{const ep=e.target.closest('.ep');if(ep){playUrl(ep.dataset.u,false,{title:ep.dataset.n});return}
  if(e.target.id==='back'){renderList();return}
  const it=e.target.closest('.it');if(!it)return;const x=items[it.dataset.i];addHist(tab,x.stream_id||x.series_id);
  document.querySelectorAll('.it.on').forEach(n=>n.classList.remove('on'));it.classList.add('on');
- if(tab==='live')playLive(x);else if(tab==='vod')playUrl(`${base}/movie/${A.user}/${A.pass}/${x.stream_id}.${x.container_extension||'mp4'}`,false,{title:x.name,desc:x.rating?'Rating '+x.rating:''});
+ if(tab==='live')playLive(x);else if(tab==='vod')playUrl(`${base}/movie/${A.user}/${A.pass}/${x.stream_id}.${x.container_extension||'mp4'}`,false,{title:x.name,img:x.stream_icon,desc:x.rating?'Rating '+x.rating:''});
  else openSeries(x)};
 
 async function openSeries(s){const L=$('#list');L.className='poster';L.innerHTML='<div class="msg">Loading…</div>';
@@ -173,31 +189,51 @@ async function openSeries(s){const L=$('#list');L.className='poster';L.innerHTML
   L.innerHTML=h;const p=j.info&&j.info.plot;if(p)info({title:s.name,desc:p})}
  catch(e){L.innerHTML='<div class="msg">Could not load episodes.</div>'}}
 
-function stop(){if(hls){hls.destroy();hls=null}if(ts){ts.destroy();ts=null}v.pause();v.removeAttribute('src');v.load()}
-function info(o){$('#nfo').innerHTML=`<h3>${esc(o.title)}</h3><div class="d">${esc(o.desc||'')}</div>`}
+function drop(){if(hls){hls.destroy();hls=null}if(ts){ts.destroy();ts=null}}
+function stop(){drop();v.onplaying=v.onerror=null;v.pause();v.removeAttribute('src');v.load()}
+function info(o){$('#nfo').innerHTML=`<div class="ih">${o.img?`<img class="lg" src="${esc(o.img)}" onerror="this.remove()">`:''}<h3>${esc(o.title)}</h3></div><div class="d">${esc(o.desc||'')}</div>`}
 function playUrl(u,live,meta){stop();info(meta||{title:''});v.src=u;v.play().catch(()=>{});
  v.onerror=()=>info({title:meta?.title||'',desc:'This stream could not be played. The format may be unsupported (try another title) or the server refused the connection.'})}
-function playLive(x){const m3=`${base}/live/${A.user}/${A.pass}/${x.stream_id}.m3u8`,t=`${base}/live/${A.user}/${A.pass}/${x.stream_id}.ts`;
- stop();info({title:x.name,desc:'Loading guide…'});v.onerror=null;const pref=localStorage.getItem('pulse_fmt')||'hls';
- const useTs=()=>{if(hls){hls.destroy();hls=null}if(!mpegts.isSupported())return;
-  ts=mpegts.createPlayer({type:'mpegts',isLive:true,url:t});ts.attachMediaElement(v);ts.load();ts.play().catch(()=>{});
-  ts.on(mpegts.Events.ERROR,()=>info({title:x.name,desc:'Channel unavailable right now.'}))};
- if(pref==='ts')useTs();else if(Hls.isSupported()){hls=new Hls({maxBufferLength:20});hls.loadSource(m3);hls.attachMedia(v);
-  hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
-  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)useTs()})}else useTs();
- api('get_short_epg','&stream_id='+x.stream_id+'&limit=3').then(j=>{
-  const l=(j.epg_listings||[]).map(e=>{return new Date(e.start_timestamp*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:localStorage.getItem('pulse_12')==='1'})+'  '+b64(e.title)});
-  $('#nfo').innerHTML=`<h3>${esc(x.name)}</h3><div class="d">${l.length?l.map(esc).join('<br>'):'No guide data for this channel.'}</div>`}).catch(()=>info({title:x.name,desc:'No guide data for this channel.'}))}
+const HC={enableWorker:true,lowLatencyMode:false,backBufferLength:20,maxBufferLength:30,maxMaxBufferLength:60,liveSyncDurationCount:3,capLevelToPlayerSize:true,manifestLoadingMaxRetry:2,levelLoadingMaxRetry:2,fragLoadingMaxRetry:3};
+const MC={enableWorker:true,enableStashBuffer:true,stashInitialSize:384,liveBufferLatencyChasing:true,liveBufferLatencyMaxLatency:6,liveBufferLatencyMinRemain:1.5,autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:30,autoCleanupMinBackwardDuration:15};
+let VER='',guideFor=null,rec=0,nq=[],run=0;const np={};
+const fmtT=s=>new Date(s*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:localStorage.getItem('pulse_12')==='1'});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);nq.push(e.target);pump()}}),{rootMargin:'200px'});
+function pump(){while(run<3&&nq.length){const el=nq.shift(),x=el.isConnected&&items[el.dataset.i];if(!x)continue;run++;
+ fetchNow(x).then(t=>{const s=el.querySelector('.np');if(s&&t)s.textContent=t}).finally(()=>{run--;pump()})}}
+async function fetchNow(x){const k=x.stream_id;if(k in np)return np[k];try{const j=await api('get_short_epg','&stream_id='+k+'&limit=1');const e=(j.epg_listings||[])[0];return np[k]=e?b64(e.title):''}catch{return np[k]=''}}
+async function guide(x){const none='<div class="msg">No guide data for this channel.</div>';let h=none;
+ try{let l=(await api('get_simple_data_table','&stream_id='+x.stream_id)).epg_listings||[];
+  if(!l.length)l=(await api('get_short_epg','&stream_id='+x.stream_id+'&limit=8')).epg_listings||[];
+  const n=Date.now()/1000;l=l.filter(e=>+e.stop_timestamp>n).slice(0,10);
+  if(l.length)h=l.map(e=>{const cur=+e.start_timestamp<=n,p=cur?Math.min(100,Math.round((n-e.start_timestamp)/(e.stop_timestamp-e.start_timestamp)*100)):0;
+   return `<div class="g${cur?' now':''}"><span class="mono">${fmtT(e.start_timestamp)}</span><span>${esc(b64(e.title))}${cur?`<i style="width:${p}%"></i>`:''}</span></div>`}).join('')}catch{}
+ const box=$('#epg');if(box&&guideFor===x.stream_id)box.innerHTML=h}
+function playLive(x){
+ stop();const pref=localStorage.getItem('pulse_fmt')||'auto',order=pref==='auto'?['ts','hls']:[pref];let i=0,tmr;rec=0;
+ const u=f=>`${base}/live/${A.user}/${A.pass}/${x.stream_id}.${f==='hls'?'m3u8':'ts'}`;
+ $('#nfo').innerHTML=`<div class="ih">${x.stream_icon?`<img class="lg" src="${esc(x.stream_icon)}" onerror="this.remove()">`:''}<h3>${esc(x.name)}</h3></div><div id="epg" class="d"><div class="msg">Loading guide…</div></div>`;
+ guideFor=x.stream_id;guide(x);
+ const fail=()=>{clearTimeout(tmr);drop();if(i<order.length)go();else{const e=$('#epg');if(e)e.insertAdjacentHTML('afterbegin','<div class="msg" style="padding:0 0 12px">Channel unavailable right now.</div>')}};
+ const go=()=>{const f=order[i++];tmr=setTimeout(fail,12000);
+  if(f==='hls'&&Hls.isSupported()){hls=new Hls(HC);hls.loadSource(u(f));hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(!d.fatal)return;if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&rec++<2)hls.recoverMediaError();else fail()})}
+  else if(f==='ts'&&mpegts.isSupported()){ts=mpegts.createPlayer({type:'mpegts',isLive:true,url:u(f)},MC);ts.attachMediaElement(v);ts.load();ts.on(mpegts.Events.ERROR,fail)}
+  else return fail();
+  v.play().catch(()=>{})};
+ v.onplaying=()=>clearTimeout(tmr);go()}
+v.preload='auto';v.ondblclick=()=>document.fullscreenElement?document.exitFullscreen():v.requestFullscreen();
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||$('#app').classList.contains('hide'))return;
+ if(e.key==='f')v.ondblclick();else if(e.key==='m')v.muted=!v.muted;else if(e.key===' '){e.preventDefault();v.paused?v.play():v.pause()}});
 
-function renderSet(){const f=localStorage.getItem('pulse_fmt')||'hls',t=localStorage.getItem('pulse_12')==='1';
- const T=[['pl','Change playlist',''],['pin','Parental control',pin()?'PIN on':'Off'],['lang','Live stream format',f==='ts'?'MPEG-TS':'HLS'],
+function renderSet(){const f=localStorage.getItem('pulse_fmt')||'auto',t=localStorage.getItem('pulse_12')==='1';
+ const T=[['pl','Change playlist',''],['pin','Parental control',pin()?'PIN on':'Off'],['lang','Live stream format',{auto:'Auto',hls:'HLS',ts:'MPEG-TS'}[f]||'Auto'],
  ['hl','Hide live categories',''],['hv','Hide movie categories',''],['hs','Hide series categories',''],
  ['cl','Clear history: channels',''],['cv','Clear history: movies',''],['cs','Clear history: series',''],
- ['tf','Time format',t?'12-hour':'24-hour'],['wipe','Remove all playlists','']];
+ ['tf','Time format',t?'12-hour':'24-hour'],['wipe','Remove all playlists',''],['about','Version',VER?'v'+VER:'']];
  $('#sgrid').innerHTML=T.map(x=>`<button class="tile" data-s="${x[0]}">${x[1]}<small>${x[2]}</small></button>`).join('')}
 $('#sgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s,M={h:{l:'live',v:'vod',s:'series'}};
  if(k==='pl')return show('pl');
- if(k==='lang'){localStorage.setItem('pulse_fmt',(localStorage.getItem('pulse_fmt')||'hls')==='ts'?'hls':'ts');return renderSet()}
+ if(k==='lang'){const c=localStorage.getItem('pulse_fmt')||'auto';localStorage.setItem('pulse_fmt',{auto:'hls',hls:'ts',ts:'auto'}[c]||'auto');return renderSet()}
  if(k==='tf'){localStorage.setItem('pulse_12',localStorage.getItem('pulse_12')==='1'?'0':'1');return renderSet()}
  if(k==='wipe')return dlg('Remove all playlists','<p>This deletes every saved playlist from this PC.</p>','Remove',()=>{store.set([]);A=null;renderSaved();renderSet()});
  if(k==='pin')return dlg('Parental control','<p>Enter a 4-digit PIN to lock adult categories. Leave empty to turn it off.</p><input id="pn" type="password" maxlength="4" inputmode="numeric" value="">','Save',()=>{const p=$('#pn').value;
@@ -208,5 +244,5 @@ $('#sgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const 
    dlg('Hide categories','<div class="cats-chk">'+cs.map(c=>`<label><input type="checkbox" value="${esc(c.category_id)}" ${hd.has(String(c.category_id))?'checked':''}>${esc(c.category_name)}</label>`).join('')+'</div>','Save',()=>{
     const all=J('pulse_hidden',{});all[t]=[...document.querySelectorAll('.cats-chk input:checked')].map(i=>i.value);localStorage.setItem('pulse_hidden',JSON.stringify(all))})};
   if(cache[t])go();else Promise.all([api(K[t][0]),api(K[t][1])]).then(([c,s])=>{cache[t]={cats:Array.isArray(c)?c:[],list:Array.isArray(s)?s:[]};go()}).catch(()=>dlg('Could not load','<p>Could not load categories.</p>'))}};
-renderSaved();show('pl');window.pulse&&pulse.icon().then(u=>document.querySelectorAll('.eico').forEach(i=>i.src=u)).catch(()=>{});
+renderSaved();show('pl');window.pulse&&pulse.version().then(v=>VER=v).catch(()=>{});window.pulse&&pulse.icon().then(u=>document.querySelectorAll('.eico').forEach(i=>i.src=u)).catch(()=>{});
 </script></body></html>
