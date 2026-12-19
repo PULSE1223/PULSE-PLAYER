@@ -1,7 +1,5 @@
 # Pulse Player
 
-!\[Latest release](https://img.shields.io/github/v/release/djs122/PULSE-PLAYER)
-
 An open-source Windows media player for Xtream Codes IPTV services, which is extremely lightweight: live TV, movies and series, with support for multiple playlists.
 
 Pulse Player is only a player. It includes no channels, movies, playlists or subscriptions. Use it only with content you have the right to watch.
@@ -21,18 +19,6 @@ npm start          # run in development
 npm run dist       # build the installer into dist/
 
 
-
-## Release a new version
-
-1. Change `version` in package.json, for example to 1.6.0.
-2. Commit and push, then push a matching tag:
-
-git tag v1.6.0
-git push origin v1.6.0
-
-
-
-GitHub Actions builds the installer and publishes it to a new release automatically.
 
 ## Licenses
 
