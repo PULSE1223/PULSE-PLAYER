@@ -1,6 +1,6 @@
 {
   "name": "pulse-player",
-  "version": "1.5.0",
+  "version": "1.7.0",
   "description": "Pulse Player - Xtream Codes IPTV player",
   "author": "Pulse",
   "main": "main.js",
@@ -33,13 +33,17 @@
       "package.json",
       "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2",
       "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2",
-      "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2"
+      "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
+      "build/icon.png",
+      "logo.svg"
     ],
     "win": {
       "target": "nsis",
-      "signAndEditExecutable": false
+      "icon": "build/icon.ico"
     },
     "nsis": {
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
       "oneClick": false,
       "perMachine": true,
       "allowToChangeInstallationDirectory": true,
