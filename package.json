@@ -1,9 +1,12 @@
 {
   "name": "pulse-player",
-  "version": "1.7.4",
+  "version": "1.7.5",
   "description": "Pulse Player - Xtream Codes IPTV player",
   "author": "Pulse",
   "main": "main.js",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64 --publish never",
@@ -12,6 +15,7 @@
     "build:mobile": "node scripts/build-mobile.js",
     "sync:mobile": "npm run build:mobile && cap sync",
     "test": "node --test",
+    "test:electron": "electron scripts/smoke-electron.cjs",
     "setup:android-signing": "node scripts/setup-android-signing.js"
   },
   "dependencies": {
@@ -25,8 +29,15 @@
   "devDependencies": {
     "@capacitor/cli": "7.6.11",
     "@resvg/resvg-js": "2.6.2",
-    "electron": "31.7.7",
-    "electron-builder": "24.13.3"
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "overrides": {
+    "glob@7": "15.0.9",
+    "minimatch@9": "11.0.19",
+    "minimatch@10": "11.0.19",
+    "semver@7": "7.8.6",
+    "tar@7": "8.1.10"
   },
   "build": {
     "appId": "com.pulse.player",

@@ -158,7 +158,7 @@ header input{width:clamp(100px,14vw,220px)}
 <section id="app" class="hide">
 <header><div class="hdr-l"><button type="button" id="hm" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button></div><div class="tabs"><button class="tab on" data-t="live">Live TV</button><button class="tab" data-t="vod">Movies</button><button class="tab" data-t="series">Series</button></div><div class="hdr-r"><input id="q" placeholder="Search"><button data-go="home">Home</button></div></header>
 <main><nav id="cats"></nav><div id="list" class="live"></div>
-<aside id="side"><div class="multi-tools" id="multi-tools" hidden><button id="multi-toggle" type="button">Multi-view</button><label id="multi-size" hidden>Views <select id="multi-count"><option value="2">2</option><option value="4">4</option></select></label><span id="multi-help" hidden>Select a view, then choose a channel.</span></div><video id="v" controls></video><div id="play-status" role="status" hidden></div><div id="multi-grid" hidden></div><button id="tv-fullscreen" type="button" hidden>Full screen</button><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
+<aside id="side"><div class="multi-tools" id="multi-tools" hidden><button id="multi-toggle" type="button">Multi-view</button><label id="multi-size" hidden>Views <select id="multi-count"><option value="2">2</option><option value="4">4</option></select></label><span id="multi-help" hidden>Select a view, then choose a channel.</span></div><video id="v" controls></video><div id="play-status" role="status" hidden></div><div class="tile-actions" id="live-actions" hidden><button id="go-live" type="button">Go live</button><button id="sound-on" type="button">Sound on</button><button id="other-format" type="button">Try other format</button></div><div id="multi-grid" hidden></div><button id="tv-fullscreen" type="button" hidden>Full screen</button><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
 </section>
 <div id="dlg" class="hide"></div>
 <div id="modal" class="hide"><div class="card"><h1 id="playlist-form-title">Add playlist</h1><p>Xtream Codes login details from your provider.</p>
@@ -316,7 +316,7 @@ let single=null,selectedLive=null,multi=null;
 function stop(){
  if(single){single.destroy();single=null}
  v.onplaying=v.onerror=null;v.pause();v.removeAttribute('src');v.load();
- $('#play-status').hidden=true;selectedLive=null;
+ $('#play-status').hidden=$('#live-actions').hidden=true;selectedLive=null;
 }
 function info(o){$('#nfo').innerHTML=`<div class="ih">${o.img?`<img class="lg" src="${esc(o.img)}" onerror="this.remove()">`:''}<h3>${esc(o.title)}</h3></div><div class="d">${esc(o.desc||'')}</div>`}
 function playUrl(u,live,meta){stop();info(meta||{title:''});v.src=u;v.play().catch(()=>{});
@@ -357,13 +357,25 @@ function liveInfo(x){
  guideFor=x.stream_id;guide(x);
 }
 function liveSession(video,x,status){
+ // Keep preferences separate for each account and channel without storing credentials in the key.
+ let hash=2166136261;
+ for(const c of base+'|'+A.user+'|'+x.stream_id){hash^=c.charCodeAt(0);hash=Math.imul(hash,16777619);}
+ const key=(hash>>>0).toString(16), storage='pulse_live_formats_v1';
+ const prefs=J(storage,{}), preferred=prefs[key];
  return PulsePlayback.create(video,f=>mediaUrl('live',x.stream_id,f==='hls'?'m3u8':'ts'),
-  {format:localStorage.getItem('pulse_fmt')||'auto',onStatus:status});
+  {format:localStorage.getItem('pulse_fmt')||'auto',preferredFormat:preferred,onStatus:status,
+   onPreferred:f=>{try{const p=J(storage,{});delete p[key];p[key]=f;
+    localStorage.setItem(storage,JSON.stringify(Object.fromEntries(Object.entries(p).slice(-250))))}catch{}}});
 }
 function playLive(x){
- stop();selectedLive=x;liveInfo(x);const s=$('#play-status');s.hidden=false;
- single=liveSession(v,x,t=>{s.textContent=t;s.hidden=t==='Playing'});single.start();
+ stop();selectedLive=x;liveInfo(x);v.muted=false;if(!v.volume)v.volume=1;
+ const s=$('#play-status');s.hidden=$('#live-actions').hidden=false;
+ $('#other-format').hidden=(localStorage.getItem('pulse_fmt')||'auto')!=='auto';
+ single=liveSession(v,x,t=>{s.textContent=t});single.start();
 }
+$('#go-live').onclick=()=>single?.goLive();
+$('#sound-on').onclick=()=>{v.muted=false;v.volume=1};
+$('#other-format').onclick=()=>single?.tryOther();
 function closeMulti(){
  if(!multi)return;
  for(const slot of multi.slots){slot.session?.destroy();slot.video.pause()}
@@ -378,7 +390,7 @@ function selectSlot(i){
 }
 function audioSlot(i){
  if(!multi)return;multi.audio=i;
- multi.slots.forEach((s,j)=>{s.video.muted=j!==i;s.listen.textContent=j===i?'Audio on':'Listen'});
+ multi.slots.forEach((s,j)=>{s.video.muted=j!==i;if(j===i)s.video.volume=1;s.listen.textContent=j===i?'Audio on':'Listen'});
 }
 function fillSlot(i,x){
  const s=multi.slots[i];s.session?.destroy();s.session=null;s.channel=x;
@@ -404,11 +416,12 @@ $('#multi-toggle').onclick=()=>{
  multi={slots:[],active:0,audio:0,count:2};const grid=$('#multi-grid');grid.hidden=false;
  for(let i=0;i<4;i++){
   const el=document.createElement('div');el.className='multi-tile';
-  el.innerHTML='<video controls playsinline></video><span class="tile-title">Empty view</span><span class="tile-status" role="status"></span><div class="tile-actions"><button type="button" class="choose">Select</button><button type="button" class="listen">Listen</button><button type="button" class="remove">Remove</button></div>';
+  el.innerHTML='<video controls playsinline></video><span class="tile-title">Empty view</span><span class="tile-status" role="status"></span><div class="tile-actions"><button type="button" class="choose">Select</button><button type="button" class="listen">Listen</button><button type="button" class="live">Go live</button><button type="button" class="remove">Remove</button></div>';
   grid.append(el);
   const s={el,video:el.querySelector('video'),title:el.querySelector('.tile-title'),status:el.querySelector('.tile-status'),select:el.querySelector('.choose'),listen:el.querySelector('.listen'),channel:null,session:null};
   s.video.muted=i!==0;multi.slots.push(s);
   s.select.onclick=()=>selectSlot(i);s.listen.onclick=()=>audioSlot(i);
+  el.querySelector('.live').onclick=()=>s.session?.goLive();
   el.querySelector('.remove').onclick=()=>{fillSlot(i,null);selectSlot(i)};
  }
  resizeMulti(2);selectSlot(0);audioSlot(0);if(x){fillSlot(0,x);selectSlot(0);selectSlot(1);liveInfo(x)}

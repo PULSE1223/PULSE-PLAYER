@@ -43,13 +43,15 @@ To edit a saved playlist, open **Playlists** and select the pencil beside it. Up
 
 ## Live playback and multi-view
 
-Under **Settings → Live stream format**, choose **Auto**, **HLS**, or **MPEG-TS**. Auto tries HLS first and switches to MPEG-TS if the stream fails. The player buffers live video and attempts recovery when playback stalls. Providers may support only one format, and smoothness still depends on the stream, device and connection.
+Under **Settings → Live stream format**, choose **Auto**, **HLS**, or **MPEG-TS**. Auto evaluates each channel separately. New channels start with MPEG-TS, then try HLS when playback fails, repeatedly stalls, or the player detects a missing audio track. Where HLS provides programme timestamps, the player also checks for large delays. A stable format with a detected audio track is remembered for that channel. The player cannot measure upstream delay when timestamps are unavailable or confirm that an audio track contains audible sound.
+
+Use **Go live** to return to the buffered live edge, **Sound on** to restore volume, or **Try other format** to switch manually in Auto mode. In multi-view, each tile has its own **Go live** button and **Listen** selects the audio feed. Stream codecs, provider delays, bandwidth and device performance still affect playback.
 
 In Live TV, select **Multi-view** to watch two or four channels. Choose **Select** on a view and then choose a channel from the channel list. **Listen** selects the audio feed, and **Remove** clears a view. Select **Single view** to return to one player. Multiple streams use more bandwidth and may exceed your provider’s simultaneous connection limit. Some phones and TVs may struggle with four streams.
 
 ## Build from source
 
-On Windows, install Node.js 20 and npm, then run
+On Windows, install Node.js 24 and npm, then run
 
 ```powershell
 npm install
@@ -78,7 +80,7 @@ See [electron-builder’s signing documentation](https://www.electron.build/v26/
 
 The Capacitor project in `android/` shares the player interface. Phones use a compact layout, tablets use the wider browse layout, and Android TV and Fire TV support directional-pad focus and selection. Android includes a TV launcher entry and banner.
 
-With Node.js 20 installed, prepare the web assets with
+With Node.js 24 installed, prepare the web assets with
 
 ```sh
 npm ci
@@ -143,6 +145,19 @@ For Amazon Appstore distribution, submit the signed APK through the Amazon devel
 Pulse Player requests the Xtream programme table, then the short EPG. If neither supplies current or upcoming programmes, it tries the provider’s XMLTV endpoint. You can also enter a provider-supplied XMLTV URL under **Settings → Custom XMLTV guide**. A configured custom guide is tried first for that playlist. XMLTV channels are matched by EPG ID or exact display name. XMLTV responses are cached for the connected session. Some providers omit guide data for event channels or use different channel names, so those channels may still have no guide.
 
 Use HTTPS provider URLs where possible. HTTP connections can expose credentials and stream traffic. Playlist credentials are currently stored in the app’s local web storage. Review secure storage and privacy requirements before public distribution.
+
+## Testing
+
+Run `npm test` for the automated guide, playlist and playback tests. For a local Electron playback smoke test, install FFmpeg with H.264 and AAC encoding support and point to its executable.
+
+```powershell
+$env:PULSE_TEST_FFMPEG = "C:\path\to\ffmpeg.exe"
+npm.cmd run test:electron
+```
+
+The smoke test opens a hidden Electron window and serves generated test streams on localhost. It checks decoded audio, live fallback, delayed feeds, multi-view, movies, episodes, settings and playlist validation. Test files stay under `node_modules/.cache/pulse-smoke/`. No real subscription is needed.
+
+The test window is muted. The build dependency overrides in `package.json` pin patched versions of glob, minimatch, semver and tar. When updating Electron Builder, review these overrides and rerun `npm audit`, the smoke test and installer builds.
 
 ## License
 
