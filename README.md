@@ -4,9 +4,19 @@
   <img src="logo.svg" width="104" height="104" alt="Pulse Player heartbeat and play logo">
 </p>
 
-Pulse Player is an open-source Windows and Android player for Xtream Codes services. Browse Live TV, Movies and Series, and manage multiple playlists in one app.
+Pulse Player is an open-source player for Xtream Codes services. Browse Live TV, Movies and Series, and manage multiple playlists in one app. The release workflow targets Windows, macOS, Linux and Android.
 
 Pulse Player provides no channels, content or subscriptions. You need an account from a provider and should only use content you have the right to watch.
+
+## Screenshots
+
+### Home
+
+![Pulse Player home screen](docs/pulse-player-home.png)
+
+### Live TV
+
+![Pulse Player live TV screen with categories, player and channels](docs/pulse-player-browse.png)
 
 ## Download and install
 
@@ -27,6 +37,8 @@ In Live TV, select a category and channel to start playback. The channel guide a
 
 Use **Playlists** to switch accounts. **Settings** includes the live stream format, category visibility, viewing history, time format and a parental PIN for adult categories.
 
+To edit a saved playlist, open **Playlists** and select the pencil beside it. Update the name, server URL, username or password and select **Save changes**. If the connection details changed, select the playlist again to reconnect.
+
 ## Build from source
 
 On Windows, install Node.js 20 and npm, then run
@@ -44,9 +56,11 @@ npm run dist
 
 The installer is written to `dist/Pulse-Player-Setup.exe`. You can also use `RUN-DEV.bat` or `BUILD-INSTALLER.bat` to install dependencies and run the corresponding command.
 
+On macOS, run `npm run dist:mac` to create Intel and Apple Silicon DMGs. On Linux, run `npm run dist:linux` to create an x64 AppImage. Both commands write to `dist/`.
+
 ## Releases and signing
 
-The [release workflow](.github/workflows/release.yml) builds Windows and Android when a matching `v*` tag is pushed. Both files are attached to the same GitHub release after both builds succeed.
+The [release workflow](.github/workflows/release.yml) builds Windows, Android, macOS and Linux when a matching `v*` tag is pushed. The installer, APK, DMGs and AppImage are attached to the same GitHub release after all builds succeed.
 
 Authenticode signing requires a trusted code-signing certificate and access to its private key or an authorized signing service. The workflow accepts an optional certificate through `WINDOWS_CSC_LINK` and `WINDOWS_CSC_KEY_PASSWORD` Actions secrets. Without them, the installer is unsigned. Never commit a private key or password. Verify the resulting installer with `Get-AuthenticodeSignature`. A valid signature can help establish publisher reputation, and SmartScreen warnings may still occur.
 
@@ -98,15 +112,18 @@ Android version names and codes are derived from `package.json`. Without signing
 To release after configuring signing, choose a new version and commit it. For example
 
 ```powershell
-npm version 1.7.1 --no-git-tag-version
-git add package.json package-lock.json
-git commit -m "Release 1.7.1"
+npm version 1.7.2 --no-git-tag-version
+git add .
+git commit -m "Release 1.7.2"
+git pull origin main --no-rebase --no-edit
 git push origin main
-git tag v1.7.1
-git push origin v1.7.1
+git tag v1.7.2
+git push origin v1.7.2
 ```
 
-Commit and push the workflow and application changes before tagging. Open **Actions** to monitor the build and **Releases** to download both files.
+Choose an unused version and tag. Open **Actions** to monitor the build and **Releases** to download the files. The workflow uploads them automatically after all jobs succeed. To upload manually, open the release on GitHub, select **Edit**, attach the files and save.
+
+The macOS builds are currently distributed without a trusted Developer ID signature or notarization. Public distribution may trigger Gatekeeper warnings. Configure Apple Developer ID signing and notarization before treating the DMGs as production-ready.
 
 Windows builds remain unsigned unless you configure `WINDOWS_CSC_LINK` and `WINDOWS_CSC_KEY_PASSWORD` as Actions secrets for a compatible trusted code-signing certificate. The workflow requires signing when a certificate is supplied.
 

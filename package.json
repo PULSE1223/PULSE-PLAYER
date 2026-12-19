@@ -1,12 +1,14 @@
 {
   "name": "pulse-player",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Pulse Player - Xtream Codes IPTV player",
   "author": "Pulse",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never",
     "build:mobile": "node scripts/build-mobile.js",
     "sync:mobile": "npm run build:mobile && cap sync",
     "test": "node --test",
@@ -50,6 +52,20 @@
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon-mac.png",
+      "artifactName": "Pulse-Player-mac-${arch}.${ext}",
+      "category": "public.app-category.entertainment"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icons",
+      "category": "AudioVideo",
+      "artifactName": "Pulse-Player-Linux-${arch}.${ext}"
     },
     "nsis": {
       "installerIcon": "build/icon.ico",

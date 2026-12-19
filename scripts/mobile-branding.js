@@ -5,6 +5,14 @@ const { Resvg } = require('@resvg/resvg-js');
 const root = path.resolve(__dirname, '..');
 const res = path.join(root, 'android/app/src/main/res');
 const mark = '<path d="M8 34h9l4-12 7 24 4-12h8" fill="none" stroke="#4da3ff" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 22l14 12-14 12z" fill="#4da3ff"/>';
+const desktopIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/>${mark}</svg>`;
+fs.writeFileSync(path.join(root, 'build/icon-mac.png'), new Resvg(desktopIcon).render().asPng());
+const linuxIcons = path.join(root, 'build/icons');
+fs.mkdirSync(linuxIcons, {recursive:true});
+for (const size of [256, 512, 1024]) {
+  fs.writeFileSync(path.join(linuxIcons, `${size}x${size}.png`),
+    new Resvg(desktopIcon, {fitTo:{mode:'width', value:size}}).render().asPng());
+}
 function write(file, w, h, mode) {
   const size = mode === 'foreground' ? Math.min(w,h)*0.62 :
     mode === 'splash' ? Math.min(w,h)*0.3 : mode === 'banner' ? 100 : Math.min(w,h);

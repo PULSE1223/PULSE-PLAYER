@@ -4,6 +4,8 @@ button,input,select{font-size:16px}
 button:focus-visible,.it:focus-visible,.pc:focus-visible,.ep:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;background:#17283a}
 video{background:#000}
 .card{width:min(400px,calc(100vw - 24px));max-height:90vh;overflow:auto}
+.pc-actions button{width:44px;height:44px}
+.pc[data-u]{padding-inline:96px}
 .plw,#home{padding:52px 16px 24px}
 .plr,.hl,.hr{width:min(720px,100%)}
 .idx button{font-size:clamp(32px,7vw,56px);padding:16px 0}

@@ -102,7 +102,12 @@ main{grid-template-columns:320px 1fr 320px}
 .pc{position:relative;text-align:center;justify-items:center}
 .pc b,.pc .h,.pc .badge{grid-column:1 / -1;justify-self:center;text-align:center}
 .pc .badge{grid-row:auto}
-.pc .rm{position:absolute;top:18px;right:0}
+.pc .pc-actions{position:absolute;top:12px;right:0;display:flex;align-items:center;gap:4px}
+.pc[data-u]{padding-inline:72px}
+.pc-actions button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;color:var(--dim);font-size:20px}
+.pc-actions button:hover{color:var(--acc);background:var(--sf)}
+.pc-actions .rm:hover{color:var(--bad)}
+.pc-actions svg{width:17px;height:17px}
 .sgrid .tile{flex-direction:column;align-items:center;text-align:center;gap:4px}
 #cats button{text-align:center}
 #cats button.on{box-shadow:inset 0 -2px var(--acc)}
@@ -141,7 +146,7 @@ header input{width:clamp(100px,14vw,220px)}
 <aside id="side"><video id="v" controls></video><button id="tv-fullscreen" type="button" hidden>Full screen</button><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
 </section>
 <div id="dlg" class="hide"></div>
-<div id="modal" class="hide"><div class="card"><h1>Add playlist</h1><p>Xtream Codes login details from your provider.</p>
+<div id="modal" class="hide"><div class="card"><h1 id="playlist-form-title">Add playlist</h1><p>Xtream Codes login details from your provider.</p>
 <label>Playlist name</label><input id="f-name" placeholder="My IPTV">
 <label>Server URL</label><input id="f-url" placeholder="http://example.com:8080">
 <label>Username</label><input id="f-user" autocomplete="off">
@@ -161,13 +166,47 @@ function show(id){if(id!=='app')stop();if(id==='set')renderSet();SCR.forEach(s=>
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const t=g.dataset.go;
  if(['live','vod','series'].includes(t)){show('app');setTab(t)}else show(t)});
 $('#hm').onclick=()=>show('home');$('#exit').onclick=()=>window.close();
+let editingIndex=null;
 function renderSaved(){const a=store.get();
- $('#pgrid').innerHTML=a.map((x,i)=>`<div class="pc" data-u="${i}" tabindex="0"><button class="rm" data-d="${i}" title="Remove">&times;</button><b>${esc(x.name||x.url)}</b><span class="h">${esc(x.url)}</span>${A&&A.url===x.url&&A.user===x.user?'<span class="badge">Connected</span>':''}</div>`).join('')+'<div class="pc add" id="addp" tabindex="0"><b>+</b>Add playlist</div>';}
-$('#pgrid').onclick=e=>{const d=e.target.dataset.d;if(d!=null){e.stopPropagation();const l=store.get();l.splice(d,1);store.set(l);renderSaved();return}
- if(e.target.closest('#addp')){$('#err').textContent='';$('#modal').classList.remove('hide');$('#f-name').focus();return}
- const c=e.target.closest('.pc[data-u]');if(c)connect(store.get()[c.dataset.u])};
-$('#cancel').onclick=()=>$('#modal').classList.add('hide');
-$('#go').onclick=()=>connect({name:$('#f-name').value.trim(),url:$('#f-url').value,user:$('#f-user').value.trim(),pass:$('#f-pass').value,save:true});
+ $('#pgrid').innerHTML=a.map((x,i)=>`<div class="pc" data-u="${i}" tabindex="0"><div class="pc-actions"><button type="button" data-edit="${i}" title="Edit playlist" aria-label="Edit playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button><button type="button" class="rm" data-d="${i}" title="Remove playlist" aria-label="Remove playlist">&times;</button></div><b>${esc(x.name||x.url)}</b><span class="h">${esc(x.url)}</span>${A&&A.url===x.url&&A.user===x.user?'<span class="badge">Connected</span>':''}</div>`).join('')+'<div class="pc add" id="addp" tabindex="0"><b>+</b>Add playlist</div>';}
+function playlistForm(index=null){
+ editingIndex=index;
+ const x=index==null?{}:store.get()[index];if(!x)return;
+ $('#playlist-form-title').textContent=index==null?'Add playlist':'Edit playlist';
+ $('#go').textContent=index==null?'Save and connect':'Save changes';
+ for(const key of ['name','url','user','pass'])$('#f-'+key).value=x[key]||'';
+ $('#err').textContent='';$('#modal').classList.remove('hide');$('#f-name').focus();
+}
+function closePlaylistForm(){
+ editingIndex=null;$('#modal').classList.add('hide');$('#err').textContent='';
+ for(const key of ['name','url','user','pass'])$('#f-'+key).value='';
+}
+$('#pgrid').onclick=e=>{
+ const edit=e.target.closest('[data-edit]'),remove=e.target.closest('[data-d]');
+ if(edit){e.stopPropagation();playlistForm(Number(edit.dataset.edit));return}
+ if(remove){e.stopPropagation();const l=store.get();l.splice(Number(remove.dataset.d),1);store.set(l);renderSaved();return}
+ if(e.target.closest('#addp')){playlistForm();return}
+ const c=e.target.closest('.pc[data-u]');if(c)connect(store.get()[c.dataset.u])
+};
+$('#pgrid').addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.pc')){e.preventDefault();e.target.click()}
+});
+$('#cancel').onclick=closePlaylistForm;
+$('#go').onclick=()=>{
+ const data={name:$('#f-name').value.trim(),url:$('#f-url').value.trim().replace(/\/+$/,''),user:$('#f-user').value.trim(),pass:$('#f-pass').value};
+ if(editingIndex==null)return connect({...data,save:true});
+ const l=store.get(),old=l[editingIndex];if(!old){closePlaylistForm();return}
+ if(!data.url||!data.user||!data.pass){$('#err').textContent='Enter the server URL, username and password.';return}
+ if(!/^https?:\/\//i.test(data.url))data.url='http://'+data.url;
+ try{const u=new URL(data.url);if(!u.hostname||u.username||u.password)throw new Error()}catch{$('#err').textContent='Enter a valid server URL.';return}
+ if(l.some((x,i)=>i!==editingIndex&&x.url===data.url&&x.user===data.user)){$('#err').textContent='A playlist with this server and username already exists.';return}
+ l[editingIndex]={...old,...data,name:data.name||data.url};store.set(l);
+ if(A&&A.url===old.url&&A.user===old.user){
+  if(old.url!==data.url||old.user!==data.user||old.pass!==data.pass){A=null;base='';cache={};xmlCache.clear();unl=false;show('pl')}
+  else{A.name=l[editingIndex].name;$('#hname').textContent=A.name}
+ }
+ closePlaylistForm();renderSaved();
+};
 async function request(url, type='json'){
  const http=window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.CapacitorHttp;
  if(http){const r=await http.get({url, responseType:type, connectTimeout:15000, readTimeout:60000});

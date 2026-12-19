@@ -1,4 +1,4 @@
-name: Release Windows and Android
+name: Release Pulse Player
 on:
   push:
     tags: ['v*']
@@ -37,6 +37,9 @@ jobs:
             npm run dist -- --config.forceCodeSigning=true
           } else {
             Write-Host 'No Windows certificate configured. Building unsigned installer.'
+            Remove-Item Env:CSC_LINK -ErrorAction SilentlyContinue
+            Remove-Item Env:WIN_CSC_LINK -ErrorAction SilentlyContinue
+            Remove-Item Env:CSC_KEY_PASSWORD -ErrorAction SilentlyContinue
             npm run dist
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -84,8 +87,45 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
+  mac:
+    needs: validate
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build unsigned macOS disk images
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-dmg
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  linux:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: dist/*.AppImage
+          if-no-files-found: error
+
   publish:
-    needs: [windows, android]
+    needs: [windows, android, mac, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -98,10 +138,20 @@ jobs:
         with:
           name: android-apk
           path: release-files
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-dmg
+          path: release-files
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
+          path: release-files
       - run: mv release-files/app-release.apk release-files/Pulse-Player-Android.apk
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             release-files/Pulse-Player-Setup.exe
             release-files/Pulse-Player-Android.apk
+            release-files/*.dmg
+            release-files/*.AppImage
           fail_on_unmatched_files: true
