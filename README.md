@@ -4,6 +4,17 @@
   <img src="logo.svg" width="104" height="104" alt="Pulse Player heartbeat and play logo">
 </p>
 
+## Firestick / Fire TV
+
+<p align="center">
+  <strong>Downloader code</strong><br>
+  <strong>6711683</strong>
+</p>
+
+Install **Downloader by AFTVnews** on your Fire TV, open it and enter **6711683**. Download and install Pulse Player. You may need to allow installation from unknown apps.
+
+The Android APK works on compatible Fire OS devices. Fire TV devices running Vega OS cannot install Android APKs. You can also [download the latest Android APK directly](https://github.com/PULSE1223/PULSE-PLAYER/releases/latest/download/Pulse-Player-Android.apk).
+
 Pulse Player is an open-source player for Xtream Codes services. Browse Live TV, Movies and Series, and manage multiple playlists in one app. The release workflow targets Windows, macOS, Linux and Android.
 
 Pulse Player provides no channels, content or subscriptions. You need an account from a provider and should only use content you have the right to watch.
