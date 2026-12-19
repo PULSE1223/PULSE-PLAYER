@@ -35,9 +35,17 @@ Builds made without signing credentials are unsigned. Windows may display a Smar
 
 In Live TV, select a category and channel to start playback. The channel guide appears below the player when your provider supplies programme data. Use the search field to filter the current category.
 
-Use **Playlists** to switch accounts. **Settings** includes the live stream format, category visibility, viewing history, time format and a parental PIN for adult categories.
+Use **Playlists** to switch accounts. At every startup, Pulse contacts each saved server and checks the login again. The playlist screen shows whether the login was verified, rejected, or the server could not be reached. Select **Check again** to retry. Opening a playlist also performs a fresh check. A connection failure can mean an incorrect URL, an offline server, or a network problem.
+
+**Settings** includes the live stream format, category visibility, viewing history, time format and a parental PIN for adult categories.
 
 To edit a saved playlist, open **Playlists** and select the pencil beside it. Update the name, server URL, username or password and select **Save changes**. If the connection details changed, select the playlist again to reconnect.
+
+## Live playback and multi-view
+
+Under **Settings → Live stream format**, choose **Auto**, **HLS**, or **MPEG-TS**. Auto tries HLS first and switches to MPEG-TS if the stream fails. The player buffers live video and attempts recovery when playback stalls. Providers may support only one format, and smoothness still depends on the stream, device and connection.
+
+In Live TV, select **Multi-view** to watch two or four channels. Choose **Select** on a view and then choose a channel from the channel list. **Listen** selects the audio feed, and **Remove** clears a view. Select **Single view** to return to one player. Multiple streams use more bandwidth and may exceed your provider’s simultaneous connection limit. Some phones and TVs may struggle with four streams.
 
 ## Build from source
 

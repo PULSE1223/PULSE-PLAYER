@@ -10,8 +10,11 @@
     fullscreen.hidden = false;
     fullscreen.onclick = () => {
       if (document.fullscreenElement) document.exitFullscreen?.();
-      else if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
-      else video.webkitEnterFullscreen?.();
+      else {
+        const active = document.querySelector('.multi-tile.selected video') || video;
+        if (active.requestFullscreen) active.requestFullscreen().catch(() => {});
+        else active.webkitEnterFullscreen?.();
+      }
     };
   }
   function prepare() {

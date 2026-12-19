@@ -135,15 +135,30 @@ main{grid-template-columns:minmax(160px,1fr) minmax(0,3.2fr) minmax(160px,1fr)}
 .card::before{content:"";position:absolute;top:12px;left:12px;width:26px;height:26px;background:url("logo.svg") center/contain no-repeat}
 header input{width:clamp(100px,14vw,220px)}
 @media(max-width:1050px){main{grid-template-columns:minmax(140px,1fr) minmax(0,2.8fr) minmax(140px,1fr)}}
+.pc .health{grid-column:1 / -1;font-size:12px;color:var(--dim)}
+.pc .health[data-state="error"]{color:var(--bad)}
+.check-row,.multi-tools,.tile-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.check-row{margin-bottom:12px;color:var(--dim);font-size:12px}
+.multi-tools{padding:10px;border-bottom:1px solid var(--line);font-size:12px}
+.multi-tools select{width:auto;padding:6px}
+#multi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}
+.multi-tile{border:1px solid var(--line);min-width:0;text-align:center;overflow:hidden}
+.multi-tile.selected{border-color:var(--acc)}
+.multi-tile video{object-fit:contain}
+.tile-actions{padding:6px}.tile-actions button{padding:4px 8px;font-size:12px}
+.tile-title,.tile-status{display:block;overflow-wrap:anywhere;padding:2px 6px;font-size:12px}
+.tile-status,#play-status{color:var(--dim)}
+#play-status{text-align:center;font-size:12px;padding:4px}
+[hidden]{display:none!important}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="none" stroke="#262626"/><path d="M8 34h9l4-12 7 24 4-12h8" fill="none" stroke="var(--acc)" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 22l14 12-14 12z" fill="var(--acc)"/></symbol></svg>
-<section id="pl" class="screen hide"><button type="button" class="corner" data-go="home" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button><div class="plw"><div class="pll"><div class="brand">Pulse Player</div><p class="note">A player for Xtream Codes services. It includes no channels, movies or subscriptions.</p></div><div class="plr"><div class="lab">playlists</div><div id="pgrid"></div></div></div></section>
+<section id="pl" class="screen hide"><button type="button" class="corner" data-go="home" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button><div class="plw"><div class="pll"><div class="brand">Pulse Player</div><p class="note">A player for Xtream Codes services. It includes no channels, movies or subscriptions.</p></div><div class="plr"><div class="lab">playlists</div><div class="check-row"><span id="check-summary" role="status"></span><button id="retry-check" type="button">Check again</button></div><div id="pgrid"></div></div></div></section>
 <section id="home" class="screen hide"><div class="hl"><div class="brand"><svg class="mark home-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>Pulse</div><div class="hname" id="hname"></div><nav class="idx"><button data-go="live">Live TV</button><button data-go="vod">Movies</button><button data-go="series">Series</button></nav></div><aside class="hr"><div><div class="lab">account</div><dl class="m"><dt>expires</dt><dd id="m-exp">-</dd><dt>connections</dt><dd id="m-con">-</dd><dt>status</dt><dd id="m-st">-</dd></dl></div><div class="nav"><button class="ln" data-go="pl">Playlists</button><button class="ln" data-go="set">Settings</button><button class="ln" id="exit">Exit</button></div></aside></section>
 <section id="set" class="screen hide"><button type="button" class="corner" data-go="home" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button><div class="plw"><div class="pll"><div class="brand">Settings</div><button class="ln" data-go="home">Back to home</button></div><div class="plr"><div class="lab">options</div><div class="sgrid" id="sgrid"></div></div></div></section>
 <section id="app" class="hide">
 <header><div class="hdr-l"><button type="button" id="hm" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button></div><div class="tabs"><button class="tab on" data-t="live">Live TV</button><button class="tab" data-t="vod">Movies</button><button class="tab" data-t="series">Series</button></div><div class="hdr-r"><input id="q" placeholder="Search"><button data-go="home">Home</button></div></header>
 <main><nav id="cats"></nav><div id="list" class="live"></div>
-<aside id="side"><video id="v" controls></video><button id="tv-fullscreen" type="button" hidden>Full screen</button><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
+<aside id="side"><div class="multi-tools" id="multi-tools" hidden><button id="multi-toggle" type="button">Multi-view</button><label id="multi-size" hidden>Views <select id="multi-count"><option value="2">2</option><option value="4">4</option></select></label><span id="multi-help" hidden>Select a view, then choose a channel.</span></div><video id="v" controls></video><div id="play-status" role="status" hidden></div><div id="multi-grid" hidden></div><button id="tv-fullscreen" type="button" hidden>Full screen</button><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
 </section>
 <div id="dlg" class="hide"></div>
 <div id="modal" class="hide"><div class="card"><h1 id="playlist-form-title">Add playlist</h1><p>Xtream Codes login details from your provider.</p>
@@ -155,20 +170,26 @@ header input{width:clamp(100px,14vw,220px)}
 <script src="node_modules/hls.js/dist/hls.min.js"></script>
 <script src="node_modules/mpegts.js/dist/mpegts.js"></script>
 <script src="guide.js"></script>
+<script src="playback.js"></script>
+<script src="playlist-check.js"></script>
 <script>
 const $=s=>document.querySelector(s), v=$('#v');
 const store={get:()=>JSON.parse(localStorage.getItem('pulse_accts')||'[]'),set:a=>localStorage.setItem('pulse_accts',JSON.stringify(a))};
-let A=null,base='',tab='live',cache={},cat='all',query='',items=[],shown=0,hls=null,ts=null,exp='';
+let A=null,base='',tab='live',cache={},cat='all',query='',items=[],shown=0,exp='';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const b64=s=>{try{return decodeURIComponent(escape(atob(s)))}catch{return s||''}};
 const SCR=['pl','home','set','app'];
-function show(id){if(id!=='app')stop();if(id==='set')renderSet();SCR.forEach(s=>$('#'+s).classList.toggle('hide',s!==id))}
+function show(id){if(id!=='app'){closeMulti();stop()}if(id==='set')renderSet();SCR.forEach(s=>$('#'+s).classList.toggle('hide',s!==id))}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const t=g.dataset.go;
  if(['live','vod','series'].includes(t)){show('app');setTab(t)}else show(t)});
 $('#hm').onclick=()=>show('home');$('#exit').onclick=()=>window.close();
-let editingIndex=null;
+let editingIndex=null,health=[],healthRun=0;
+function paintHealth(){
+ health.forEach((s,i)=>{const el=$('[data-health="'+i+'"]');if(el){el.textContent=s.text;el.dataset.state=s.state}});
+ const summary=$('#check-summary');if(summary)summary.textContent=health.some(s=>s.state==='checking')?'Checking saved playlists…':health.length?'Startup checks complete':'No saved playlists';
+}
 function renderSaved(){const a=store.get();
- $('#pgrid').innerHTML=a.map((x,i)=>`<div class="pc" data-u="${i}" tabindex="0"><div class="pc-actions"><button type="button" data-edit="${i}" title="Edit playlist" aria-label="Edit playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button><button type="button" class="rm" data-d="${i}" title="Remove playlist" aria-label="Remove playlist">&times;</button></div><b>${esc(x.name||x.url)}</b><span class="h">${esc(x.url)}</span>${A&&A.url===x.url&&A.user===x.user?'<span class="badge">Connected</span>':''}</div>`).join('')+'<div class="pc add" id="addp" tabindex="0"><b>+</b>Add playlist</div>';}
+ $('#pgrid').innerHTML=a.map((x,i)=>`<div class="pc" data-u="${i}" tabindex="0"><div class="pc-actions"><button type="button" data-edit="${i}" title="Edit playlist" aria-label="Edit playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button><button type="button" class="rm" data-d="${i}" title="Remove playlist" aria-label="Remove playlist">&times;</button></div><b>${esc(x.name||x.url)}</b><span class="h">${esc(x.url)}</span><span class="health" data-health="${i}"></span>${A&&A.url===x.url&&A.user===x.user?'<span class="badge">Connected</span>':''}</div>`).join('')+'<div class="pc add" id="addp" tabindex="0"><b>+</b>Add playlist</div>';paintHealth();}
 function playlistForm(index=null){
  editingIndex=index;
  const x=index==null?{}:store.get()[index];if(!x)return;
@@ -184,7 +205,7 @@ function closePlaylistForm(){
 $('#pgrid').onclick=e=>{
  const edit=e.target.closest('[data-edit]'),remove=e.target.closest('[data-d]');
  if(edit){e.stopPropagation();playlistForm(Number(edit.dataset.edit));return}
- if(remove){e.stopPropagation();const l=store.get();l.splice(Number(remove.dataset.d),1);store.set(l);renderSaved();return}
+ if(remove){e.stopPropagation();const l=store.get();l.splice(Number(remove.dataset.d),1);store.set(l);checkSaved();return}
  if(e.target.closest('#addp')){playlistForm();return}
  const c=e.target.closest('.pc[data-u]');if(c)connect(store.get()[c.dataset.u])
 };
@@ -205,31 +226,47 @@ $('#go').onclick=()=>{
   if(old.url!==data.url||old.user!==data.user||old.pass!==data.pass){A=null;base='';cache={};xmlCache.clear();unl=false;show('pl')}
   else{A.name=l[editingIndex].name;$('#hname').textContent=A.name}
  }
- closePlaylistForm();renderSaved();
+ closePlaylistForm();checkSaved();
 };
-async function request(url, type='json'){
+async function request(url, type='json', fresh=false){
  const http=window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.CapacitorHttp;
- if(http){const r=await http.get({url, responseType:type, connectTimeout:15000, readTimeout:60000});
+ if(http){const r=await http.get({url, responseType:type, connectTimeout:15000, readTimeout:type==='text'?60000:20000,...(fresh?{headers:{'Cache-Control':'no-cache, no-store','Pragma':'no-cache'}}:{})});
   if(r.status<200||r.status>=300)throw new Error('Server returned '+r.status);
   return type==='json'&&typeof r.data==='string'?JSON.parse(r.data):r.data}
- const r=await fetch(url,{signal:AbortSignal.timeout(type==='text'?60000:20000)});
+ const r=await fetch(url,{...(fresh?{cache:'no-store'}:{}),signal:AbortSignal.timeout(type==='text'?60000:20000)});
  if(!r.ok)throw new Error('Server returned '+r.status);return type==='text'?r.text():r.json()
 }
 async function api(action,extra=''){return request(`${base}/player_api.php?username=${encodeURIComponent(A.user)}&password=${encodeURIComponent(A.pass)}${action?'&action='+action:''}${extra}`)}
 function mediaUrl(kind,id,ext){return `${base}/${kind}/${encodeURIComponent(A.user)}/${encodeURIComponent(A.pass)}/${encodeURIComponent(id)}.${encodeURIComponent(ext)}`}
+function checkSaved(){
+ const list=store.get(),run=++healthRun;let next=0;
+ health=list.map(()=>({state:'checking',text:'Checking server…'}));renderSaved();
+ async function worker(){
+  while(run===healthRun&&next<list.length){
+   const i=next++;
+   try{await PulsePlaylist.check(list[i],u=>request(u,'json',true));if(run===healthRun)health[i]={state:'ok',text:'Server and login verified'}}
+   catch(e){if(run===healthRun)health[i]={state:'error',text:e.message}}
+   if(run===healthRun)paintHealth();
+  }
+ }
+ for(let i=0;i<Math.min(3,list.length);i++)worker();
+}
+$('#retry-check').onclick=checkSaved;
 async function connect(a){
- $('#err').textContent='';let u=a.url.trim().replace(/\/player_api\.php.*$/,'').replace(/\/+$/,'');
- if(!u||!a.user||!a.pass){$('#err').textContent='Enter the server URL, username and password.';return}
- if(!/^https?:\/\//i.test(u))u='http://'+u;A={...a,url:u};base=u;$('#go').textContent='Connecting…';
- try{const j=await api('');if(!j.user_info||j.user_info.auth!=1)throw new Error('Login rejected. Check your username and password.');
+ if(!a)return;
+ $('#err').textContent='';$('#go').textContent='Connecting…';$('#go').disabled=true;
+ try{const {url:u,userInfo:ui}=await PulsePlaylist.check(a,u=>request(u,'json',true));
   if(a.save){const l=store.get().filter(x=>!(x.url===u&&x.user===a.user));l.unshift({name:a.name||u,url:u,user:a.user,pass:a.pass});store.set(l)}
-  const ex=j.user_info.exp_date;exp=ex&&ex!=='null'?new Date(ex*1000).toLocaleDateString():'No expiry';
-  const ui=j.user_info;$('#hname').textContent=a.name||u;$('#m-exp').textContent=exp;$('#m-con').textContent=(ui.active_cons??0)+' / '+(ui.max_connections??'-');$('#m-st').textContent=ui.status||'Active';
-  cache={};xmlCache.clear();Object.keys(np).forEach(k=>delete np[k]);$('#modal').classList.add('hide');['f-name','f-url','f-user','f-pass'].forEach(i=>$('#'+i).value='');renderSaved();show('home')}
- catch(e){A=null;const m=e.message.includes('fetch')?'Could not reach the server. Check the URL.':e.message;$('#err').textContent=m;if($('#modal').classList.contains('hide'))alert(m)}
- $('#go').textContent='Save and connect'}
+  A={...a,url:u};base=u;const ex=ui.exp_date;exp=ex&&ex!=='null'?new Date(ex*1000).toLocaleDateString():'No expiry';
+  $('#hname').textContent=a.name||u;$('#m-exp').textContent=exp;$('#m-con').textContent=(ui.active_cons??0)+' / '+(ui.max_connections??'-');$('#m-st').textContent=ui.status||'Active';
+  cache={};xmlCache.clear();unl=false;Object.keys(np).forEach(k=>delete np[k]);$('#modal').classList.add('hide');['f-name','f-url','f-user','f-pass'].forEach(i=>$('#'+i).value='');checkSaved();show('home')}
+ catch(e){$('#err').textContent=e.message;if($('#modal').classList.contains('hide')){
+  const i=store.get().findIndex(x=>x.url===a.url&&x.user===a.user);
+  if(i>=0){health[i]={state:'error',text:e.message};paintHealth()}
+ }}
+ $('#go').disabled=false;$('#go').textContent='Save and connect'}
 const K={live:['get_live_categories','get_live_streams'],vod:['get_vod_categories','get_vod_streams'],series:['get_series_categories','get_series']};
-async function setTab(t){tab=t;cat='all';query='';$('#q').value='';
+async function setTab(t){if(t!=='live'){closeMulti();stop()}tab=t;$('#multi-tools').hidden=t!=='live';cat='all';query='';$('#q').value='';
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  $('#list').innerHTML='<div class="msg">Loading…</div>';
  try{if(!cache[t]){const [c,s]=await Promise.all([api(K[t][0]),api(K[t][1])]);cache[t]={cats:Array.isArray(c)?c:[],list:Array.isArray(s)?s:[]}}}
@@ -264,7 +301,7 @@ $('#list').onclick=e=>{const ep=e.target.closest('.ep');if(ep){playUrl(ep.datase
  if(e.target.id==='back'){renderList();return}
  const it=e.target.closest('.it');if(!it)return;const x=items[it.dataset.i];addHist(tab,x.stream_id||x.series_id);
  document.querySelectorAll('.it.on').forEach(n=>n.classList.remove('on'));it.classList.add('on');
- if(tab==='live')playLive(x);else if(tab==='vod')playUrl(mediaUrl('movie',x.stream_id,x.container_extension||'mp4'),false,{title:x.name,img:x.stream_icon,desc:x.rating?'Rating '+x.rating:''});
+ if(tab==='live'){if(multi)addToMulti(x);else playLive(x)}else if(tab==='vod')playUrl(mediaUrl('movie',x.stream_id,x.container_extension||'mp4'),false,{title:x.name,img:x.stream_icon,desc:x.rating?'Rating '+x.rating:''});
  else openSeries(x)};
 
 async function openSeries(s){const L=$('#list');L.className='poster';L.innerHTML='<div class="msg">Loading…</div>';
@@ -275,13 +312,15 @@ async function openSeries(s){const L=$('#list');L.className='poster';L.innerHTML
   L.innerHTML=h;const p=j.info&&j.info.plot;if(p)info({title:s.name,desc:p})}
  catch(e){L.innerHTML='<div class="msg">Could not load episodes.</div>'}}
 
-function drop(){if(hls){hls.destroy();hls=null}if(ts){ts.destroy();ts=null}}
-function stop(){drop();v.onplaying=v.onerror=null;v.pause();v.removeAttribute('src');v.load()}
+let single=null,selectedLive=null,multi=null;
+function stop(){
+ if(single){single.destroy();single=null}
+ v.onplaying=v.onerror=null;v.pause();v.removeAttribute('src');v.load();
+ $('#play-status').hidden=true;selectedLive=null;
+}
 function info(o){$('#nfo').innerHTML=`<div class="ih">${o.img?`<img class="lg" src="${esc(o.img)}" onerror="this.remove()">`:''}<h3>${esc(o.title)}</h3></div><div class="d">${esc(o.desc||'')}</div>`}
 function playUrl(u,live,meta){stop();info(meta||{title:''});v.src=u;v.play().catch(()=>{});
  v.onerror=()=>info({title:meta?.title||'',desc:'This stream could not be played. The format may be unsupported (try another title) or the server refused the connection.'})}
-const HC={enableWorker:true,lowLatencyMode:false,backBufferLength:20,maxBufferLength:30,maxMaxBufferLength:60,liveSyncDurationCount:3,capLevelToPlayerSize:true,manifestLoadingMaxRetry:2,levelLoadingMaxRetry:2,fragLoadingMaxRetry:3};
-const MC={enableWorker:true,enableStashBuffer:true,stashInitialSize:384,liveBufferLatencyChasing:true,liveBufferLatencyMaxLatency:6,liveBufferLatencyMinRemain:1.5,autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:30,autoCleanupMinBackwardDuration:15};
 let VER='',guideFor=null,rec=0,nq=[],run=0;const np={};
 const fmtT=s=>new Date(s*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:localStorage.getItem('pulse_12')==='1'});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);nq.push(e.target);pump()}}),{rootMargin:'200px'});
@@ -312,23 +351,74 @@ async function guide(x){const rows=await programmes(x), n=Date.now()/1000;
  const h=rows.length?rows.map(e=>{const cur=e.start<=n,p=cur?Math.min(100,Math.round((n-e.start)/(e.end-e.start)*100)):0;
   return `<div class="g${cur?' now':''}"><span class="mono">${fmtT(e.start)}</span><span>${esc(e.title)}${cur?`<i style="width:${p}%"></i>`:''}</span></div>`}).join(''):'<div class="msg">No current guide data from this provider for this channel.</div>';
  const box=$('#epg');if(box&&guideFor===x.stream_id)box.innerHTML=h}
-function playLive(x){
- stop();const pref=localStorage.getItem('pulse_fmt')||'auto',
-  order=pref==='auto'?['ts','hls']:[pref];let i=0,tmr;rec=0;
- const u=f=>mediaUrl('live',x.stream_id,f==='hls'?'m3u8':'ts');
+function liveInfo(x){
  $('#nfo').innerHTML=`<div class="ih">${x.stream_icon?`<img class="lg" src="${esc(x.stream_icon)}" onerror="this.remove()">`:''}<h3>${esc(x.name)}</h3></div><div id="epg" class="d"><div class="msg">Loading guide…</div></div>`;
  $('#epg').insertAdjacentHTML('beforebegin','<h4 class="guide-title">Channel guide</h4>');
  guideFor=x.stream_id;guide(x);
- const fail=()=>{clearTimeout(tmr);drop();if(i<order.length)go();else{const e=$('#epg');if(e)e.insertAdjacentHTML('afterbegin','<div class="msg" style="padding:0 0 12px">Channel unavailable right now.</div>')}};
- const go=()=>{const f=order[i++];tmr=setTimeout(fail,12000);
-  if(f==='hls'&&Hls.isSupported()){hls=new Hls(HC);hls.loadSource(u(f));hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(!d.fatal)return;if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&rec++<2)hls.recoverMediaError();else fail()})}
-  else if(f==='ts'&&mpegts.isSupported()){ts=mpegts.createPlayer({type:'mpegts',isLive:true,url:u(f)},MC);ts.attachMediaElement(v);ts.load();ts.on(mpegts.Events.ERROR,fail)}
-  else return fail();
-  v.play().catch(()=>{})};
- v.onplaying=()=>clearTimeout(tmr);go()}
+}
+function liveSession(video,x,status){
+ return PulsePlayback.create(video,f=>mediaUrl('live',x.stream_id,f==='hls'?'m3u8':'ts'),
+  {format:localStorage.getItem('pulse_fmt')||'auto',onStatus:status});
+}
+function playLive(x){
+ stop();selectedLive=x;liveInfo(x);const s=$('#play-status');s.hidden=false;
+ single=liveSession(v,x,t=>{s.textContent=t;s.hidden=t==='Playing'});single.start();
+}
+function closeMulti(){
+ if(!multi)return;
+ for(const slot of multi.slots){slot.session?.destroy();slot.video.pause()}
+ multi=null;$('#multi-grid').replaceChildren();$('#multi-grid').hidden=true;
+ $('#multi-size').hidden=$('#multi-help').hidden=true;$('#multi-toggle').textContent='Multi-view';
+ v.hidden=false;
+}
+function selectSlot(i){
+ if(!multi)return;multi.active=i;
+ multi.slots.forEach((s,j)=>{s.el.classList.toggle('selected',i===j);s.select.setAttribute('aria-pressed',String(i===j))});
+ const x=multi.slots[i].channel;if(x)liveInfo(x);
+}
+function audioSlot(i){
+ if(!multi)return;multi.audio=i;
+ multi.slots.forEach((s,j)=>{s.video.muted=j!==i;s.listen.textContent=j===i?'Audio on':'Listen'});
+}
+function fillSlot(i,x){
+ const s=multi.slots[i];s.session?.destroy();s.session=null;s.channel=x;
+ s.title.textContent=x?x.name:'Empty view';s.status.textContent='';
+ if(!x)return;
+ s.session=liveSession(s.video,x,t=>s.status.textContent=t);s.session.start();
+}
+function addToMulti(x){
+ const i=multi.active;fillSlot(i,x);selectSlot(i);
+ const empty=multi.slots.findIndex((s,j)=>j<multi.count&&!s.channel);
+ if(empty>=0){selectSlot(empty);liveInfo(x)}
+}
+function resizeMulti(count){
+ if(!multi)return;multi.count=count;
+ multi.slots.forEach((s,i)=>{s.el.hidden=i>=count;if(i>=count&&s.channel)fillSlot(i,null)});
+ if(multi.active>=count)selectSlot(0);
+ if(multi.audio>=count)audioSlot(0);
+}
+$('#multi-toggle').onclick=()=>{
+ if(multi){const x=multi.slots[multi.active].channel||multi.slots.find(s=>s.channel)?.channel;closeMulti();if(x)playLive(x);return}
+ const x=selectedLive;stop();v.hidden=true;$('#multi-toggle').textContent='Single view';
+ $('#multi-size').hidden=$('#multi-help').hidden=false;$('#multi-count').value='2';
+ multi={slots:[],active:0,audio:0,count:2};const grid=$('#multi-grid');grid.hidden=false;
+ for(let i=0;i<4;i++){
+  const el=document.createElement('div');el.className='multi-tile';
+  el.innerHTML='<video controls playsinline></video><span class="tile-title">Empty view</span><span class="tile-status" role="status"></span><div class="tile-actions"><button type="button" class="choose">Select</button><button type="button" class="listen">Listen</button><button type="button" class="remove">Remove</button></div>';
+  grid.append(el);
+  const s={el,video:el.querySelector('video'),title:el.querySelector('.tile-title'),status:el.querySelector('.tile-status'),select:el.querySelector('.choose'),listen:el.querySelector('.listen'),channel:null,session:null};
+  s.video.muted=i!==0;multi.slots.push(s);
+  s.select.onclick=()=>selectSlot(i);s.listen.onclick=()=>audioSlot(i);
+  el.querySelector('.remove').onclick=()=>{fillSlot(i,null);selectSlot(i)};
+ }
+ resizeMulti(2);selectSlot(0);audioSlot(0);if(x){fillSlot(0,x);selectSlot(0);selectSlot(1);liveInfo(x)}
+};
+$('#multi-count').onchange=e=>resizeMulti(Number(e.target.value));
 v.preload='auto';v.ondblclick=()=>document.fullscreenElement?document.exitFullscreen():v.requestFullscreen();
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||$('#app').classList.contains('hide'))return;
- if(e.key==='f')v.ondblclick();else if(e.key==='m')v.muted=!v.muted;else if(e.key===' '){e.preventDefault();v.paused?v.play():v.pause()}});
+addEventListener('keydown',e=>{if(['INPUT','BUTTON','SELECT','TEXTAREA'].includes(e.target.tagName)||$('#app').classList.contains('hide'))return;
+ const video=multi?multi.slots[multi.active].video:v;
+ if(e.key==='f'){if(document.fullscreenElement)document.exitFullscreen();else video.requestFullscreen?.()}
+ else if(e.key==='m')video.muted=!video.muted;else if(e.key===' '){e.preventDefault();video.paused?video.play().catch(()=>{}):video.pause()}});
 
 function renderSet(){const f=localStorage.getItem('pulse_fmt')||'auto',t=localStorage.getItem('pulse_12')==='1';
  const T=[['pl','Change playlist',''],['guide','Custom XMLTV guide',A?.guideUrl?'Configured':'Optional'],['pin','Parental control',pin()?'PIN on':'Off'],['lang','Live stream format',{auto:'Auto',hls:'HLS',ts:'MPEG-TS'}[f]||'Auto'],
@@ -346,7 +436,12 @@ $('#sgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const 
    store.set(l);xmlCache.clear();renderSet()
   })
  }
- if(k==='lang'){const c=localStorage.getItem('pulse_fmt')||'auto';localStorage.setItem('pulse_fmt',{auto:'hls',hls:'ts',ts:'auto'}[c]||'auto');return renderSet()}
+ if(k==='lang'){
+  const current=localStorage.getItem('pulse_fmt')||'auto';
+  dlg('Live stream format','<label for="format-choice">Playback format</label><select id="format-choice"><option value="auto">Auto</option><option value="hls">HLS</option><option value="ts">MPEG-TS</option></select>','Save',()=>{
+   localStorage.setItem('pulse_fmt',$('#format-choice').value);renderSet()
+  });$('#format-choice').value=current;return;
+ }
  if(k==='tf'){localStorage.setItem('pulse_12',localStorage.getItem('pulse_12')==='1'?'0':'1');return renderSet()}
  if(k==='wipe')return dlg('Remove all playlists','<p>This deletes every saved playlist from this PC.</p>','Remove',()=>{store.set([]);A=null;renderSaved();renderSet()});
  if(k==='pin')return dlg('Parental control','<p>Enter a 4-digit PIN to lock adult categories. Leave empty to turn it off.</p><input id="pn" type="password" maxlength="4" inputmode="numeric" value="">','Save',()=>{const p=$('#pn').value;
@@ -357,5 +452,5 @@ $('#sgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const 
    dlg('Hide categories','<div class="cats-chk">'+cs.map(c=>`<label><input type="checkbox" value="${esc(c.category_id)}" ${hd.has(String(c.category_id))?'checked':''}>${esc(c.category_name)}</label>`).join('')+'</div>','Save',()=>{
     const all=J('pulse_hidden',{});all[t]=[...document.querySelectorAll('.cats-chk input:checked')].map(i=>i.value);localStorage.setItem('pulse_hidden',JSON.stringify(all))})};
   if(cache[t])go();else Promise.all([api(K[t][0]),api(K[t][1])]).then(([c,s])=>{cache[t]={cats:Array.isArray(c)?c:[],list:Array.isArray(s)?s:[]};go()}).catch(()=>dlg('Could not load','<p>Could not load categories.</p>'))}};
-renderSaved();show('pl');window.pulse&&pulse.version().then(v=>VER=v).catch(()=>{});
+show('pl');checkSaved();window.pulse&&pulse.version().then(v=>VER=v).catch(()=>{});
 </script></body></html>

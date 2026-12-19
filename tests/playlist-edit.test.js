@@ -4,14 +4,14 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const code = html.slice(html.indexOf('let editingIndex=null;'), html.indexOf('async function request('));
+const code = html.slice(html.indexOf('let editingIndex=null'), html.indexOf('async function request('));
 
 function fixture() {
   const elements = new Map();
   function $(selector) {
     if (!elements.has(selector)) elements.set(selector, {
       value:'', textContent:'', innerHTML:'', focus(){}, addEventListener(){},
-      classList:{add(){},remove(){}}
+      dataset:{},classList:{add(){},remove(){}}
     });
     return elements.get(selector);
   }
@@ -21,7 +21,7 @@ function fixture() {
   ];
   const context = vm.createContext({
     $, URL, A:{...playlists[0]}, base:playlists[0].url, cache:{}, unl:true,
-    xmlCache:new Map(), show(){}, esc:s=>String(s),
+    xmlCache:new Map(), show(){}, checkSaved(){}, esc:s=>String(s),
     store:{get:()=>structuredClone(playlists),set:a=>{playlists=structuredClone(a)}},
     structuredClone
   });
