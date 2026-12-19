@@ -1,2 +1,13 @@
 node_modules/
 dist/
+www/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+android/local.properties
+android/.gradle/
+android/**/build/
+*.pfx
+*.p12
+.signing/

@@ -1,19 +1,107 @@
-name: Release
+name: Release Windows and Android
 on:
   push:
     tags: ['v*']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  build:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check tag and version
+        run: node -e "if (process.env.GITHUB_REF_NAME !== 'v' + require('./package.json').version) { console.error('Tag must match package.json version'); process.exit(1) }"
+      - run: node --test
+
+  windows:
+    needs: validate
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
-      - run: npm run dist
+          cache: npm
+      - run: npm ci
+      - name: Build Windows installer
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          if ($env:CSC_LINK) {
+            if (-not $env:CSC_KEY_PASSWORD) { throw 'Missing Windows certificate password' }
+            npm run dist -- --config.forceCodeSigning=true
+          } else {
+            Write-Host 'No Windows certificate configured. Building unsigned installer.'
+            npm run dist
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/Pulse-Player-Setup.exe
+          if-no-files-found: error
+
+  android:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build:mobile
+      - run: npx cap sync android
+      - name: Build signed Android APK
+        working-directory: android
+        env:
+          KEYSTORE: ${{ secrets.PULSE_ANDROID_KEYSTORE_BASE64 }}
+          PULSE_STORE_PASSWORD: ${{ secrets.PULSE_ANDROID_STORE_PASSWORD }}
+          PULSE_KEY_ALIAS: ${{ secrets.PULSE_ANDROID_KEY_ALIAS }}
+          PULSE_KEY_PASSWORD: ${{ secrets.PULSE_ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${KEYSTORE:?Run the Android signing setup first}"
+          : "${PULSE_STORE_PASSWORD:?Missing Android store password}"
+          : "${PULSE_KEY_ALIAS:?Missing Android key alias}"
+          : "${PULSE_KEY_PASSWORD:?Missing Android key password}"
+          export PULSE_KEYSTORE_PATH="$RUNNER_TEMP/pulse-release.p12"
+          trap 'rm -f "$PULSE_KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$PULSE_KEYSTORE_PATH"
+          bash gradlew assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+  publish:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: release-files
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: release-files
+      - run: mv release-files/app-release.apk release-files/Pulse-Player-Android.apk
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.exe
+          files: |
+            release-files/Pulse-Player-Setup.exe
+            release-files/Pulse-Player-Android.apk
+          fail_on_unmatched_files: true

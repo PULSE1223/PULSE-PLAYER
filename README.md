@@ -4,7 +4,7 @@
   <img src="logo.svg" width="104" height="104" alt="Pulse Player heartbeat and play logo">
 </p>
 
-Pulse Player is an open-source Windows desktop player for Xtream Codes services. Browse Live TV, Movies and Series, and manage multiple playlists in one app.
+Pulse Player is an open-source Windows and Android player for Xtream Codes services. Browse Live TV, Movies and Series, and manage multiple playlists in one app.
 
 Pulse Player provides no channels, content or subscriptions. You need an account from a provider and should only use content you have the right to watch.
 
@@ -46,11 +46,78 @@ The installer is written to `dist/Pulse-Player-Setup.exe`. You can also use `RUN
 
 ## Releases and signing
 
-The [release workflow](.github/workflows/release.yml) builds on Windows when a `v*` tag is pushed and attaches the installer to a GitHub release. Set the package version to match the intended tag before releasing.
+The [release workflow](.github/workflows/release.yml) builds Windows and Android when a matching `v*` tag is pushed. Both files are attached to the same GitHub release after both builds succeed.
 
-Authenticode signing requires a trusted code-signing certificate and access to its private key or an authorized signing service. The current workflow does not supply signing credentials. To enable signing, configure electron-builder with the certificate or service credentials using protected CI secrets. For a compatible certificate file, electron-builder supports `CSC_LINK` and `CSC_KEY_PASSWORD`. Never commit a private key or password. Verify the resulting installer with `Get-AuthenticodeSignature` before publishing. A valid signature can help establish publisher reputation, and SmartScreen warnings may still occur.
+Authenticode signing requires a trusted code-signing certificate and access to its private key or an authorized signing service. The workflow accepts an optional certificate through `WINDOWS_CSC_LINK` and `WINDOWS_CSC_KEY_PASSWORD` Actions secrets. Without them, the installer is unsigned. Never commit a private key or password. Verify the resulting installer with `Get-AuthenticodeSignature`. A valid signature can help establish publisher reputation, and SmartScreen warnings may still occur.
 
 See [electron-builder’s signing documentation](https://www.electron.build/v26/docs/features/code-signing/) and [Microsoft’s SmartScreen guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
+
+## Mobile and TV
+
+The Capacitor project in `android/` shares the player interface. Phones use a compact layout, tablets use the wider browse layout, and Android TV and Fire TV support directional-pad focus and selection. Android includes a TV launcher entry and banner.
+
+With Node.js 20 installed, prepare the web assets with
+
+```sh
+npm ci
+npm run build:mobile
+npx cap sync android
+```
+
+For a debug APK, install Android Studio, the Android SDK and JDK 21, then run
+
+```sh
+cd android
+./gradlew assembleDebug
+```
+
+On Windows use `gradlew.bat assembleDebug`. The APK is in `android/app/build/outputs/apk/debug/`. Test on a phone, tablet and Fire TV before distributing. Playback depends on the device WebView, codecs and provider stream formats. HLS generally offers the best mobile compatibility.
+
+### Automatic Windows and Android releases
+
+The [release workflow](.github/workflows/release.yml) builds the Windows installer and Android APK in parallel. Once both succeed, it attaches `Pulse-Player-Setup.exe` and `Pulse-Player-Android.apk` to the same GitHub release.
+
+Configure Android signing once. Install GitHub CLI and JDK 21, sign in with an account that can manage repository Actions secrets, then run
+
+```powershell
+gh auth login
+npm run setup:android-signing
+```
+
+The setup command prompts for a keystore password, creates a release key in your home directory and uploads the signing secrets to GitHub. It refuses to overwrite existing Android signing secrets. Back up `~/.pulse-player-signing/pulse-release.p12` and its password securely. Future updates must use the same key.
+
+The workflow expects these repository Actions secrets.
+
+- `PULSE_ANDROID_KEYSTORE_BASE64` contains the base64-encoded release keystore.
+- `PULSE_ANDROID_STORE_PASSWORD` contains its password.
+- `PULSE_ANDROID_KEY_ALIAS` identifies the signing key.
+- `PULSE_ANDROID_KEY_PASSWORD` contains the key password.
+
+Android version names and codes are derived from `package.json`. Without signing secrets, the release workflow stops before publishing. The [Android checks workflow](.github/workflows/mobile-check.yml) still produces a debug APK as a workflow artifact.
+
+To release after configuring signing, choose a new version and commit it. For example
+
+```powershell
+npm version 1.7.1 --no-git-tag-version
+git add package.json package-lock.json
+git commit -m "Release 1.7.1"
+git push origin main
+git tag v1.7.1
+git push origin v1.7.1
+```
+
+Commit and push the workflow and application changes before tagging. Open **Actions** to monitor the build and **Releases** to download both files.
+
+Windows builds remain unsigned unless you configure `WINDOWS_CSC_LINK` and `WINDOWS_CSC_KEY_PASSWORD` as Actions secrets for a compatible trusted code-signing certificate. The workflow requires signing when a certificate is supplied.
+
+For Amazon Appstore distribution, submit the signed APK through the Amazon developer portal and complete device compatibility and store review. Direct installation on Fire TV requires the device’s applicable sideloading permissions.
+
+
+## Channel guides
+
+Pulse Player requests the Xtream programme table, then the short EPG. If neither supplies current or upcoming programmes, it tries the provider’s XMLTV endpoint. You can also enter a provider-supplied XMLTV URL under **Settings → Custom XMLTV guide**. A configured custom guide is tried first for that playlist. XMLTV channels are matched by EPG ID or exact display name. XMLTV responses are cached for the connected session. Some providers omit guide data for event channels or use different channel names, so those channels may still have no guide.
+
+Use HTTPS provider URLs where possible. HTTP connections can expose credentials and stream traffic. Playlist credentials are currently stored in the app’s local web storage. Review secure storage and privacy requirements before public distribution.
 
 ## License
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Pulse Player</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Pulse Player</title>
 <style>
 @font-face{font-family:Plex;font-weight:400;src:url("node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2")}
 @font-face{font-family:Plex;font-weight:500;src:url("node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2")}
@@ -138,7 +138,7 @@ header input{width:clamp(100px,14vw,220px)}
 <section id="app" class="hide">
 <header><div class="hdr-l"><button type="button" id="hm" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button></div><div class="tabs"><button class="tab on" data-t="live">Live TV</button><button class="tab" data-t="vod">Movies</button><button class="tab" data-t="series">Series</button></div><div class="hdr-r"><input id="q" placeholder="Search"><button data-go="home">Home</button></div></header>
 <main><nav id="cats"></nav><div id="list" class="live"></div>
-<aside id="side"><video id="v" controls></video><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
+<aside id="side"><video id="v" controls></video><button id="tv-fullscreen" type="button" hidden>Full screen</button><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
 </section>
 <div id="dlg" class="hide"></div>
 <div id="modal" class="hide"><div class="card"><h1>Add playlist</h1><p>Xtream Codes login details from your provider.</p>
@@ -149,6 +149,7 @@ header input{width:clamp(100px,14vw,220px)}
 <div id="err"></div><div class="row"><button id="cancel">Cancel</button><button class="pri" id="go">Save and connect</button></div></div></div>
 <script src="node_modules/hls.js/dist/hls.min.js"></script>
 <script src="node_modules/mpegts.js/dist/mpegts.js"></script>
+<script src="guide.js"></script>
 <script>
 const $=s=>document.querySelector(s), v=$('#v');
 const store={get:()=>JSON.parse(localStorage.getItem('pulse_accts')||'[]'),set:a=>localStorage.setItem('pulse_accts',JSON.stringify(a))};
@@ -167,8 +168,16 @@ $('#pgrid').onclick=e=>{const d=e.target.dataset.d;if(d!=null){e.stopPropagation
  const c=e.target.closest('.pc[data-u]');if(c)connect(store.get()[c.dataset.u])};
 $('#cancel').onclick=()=>$('#modal').classList.add('hide');
 $('#go').onclick=()=>connect({name:$('#f-name').value.trim(),url:$('#f-url').value,user:$('#f-user').value.trim(),pass:$('#f-pass').value,save:true});
-async function api(action,extra=''){const r=await fetch(`${base}/player_api.php?username=${encodeURIComponent(A.user)}&password=${encodeURIComponent(A.pass)}${action?'&action='+action:''}${extra}`);
- if(!r.ok)throw new Error('Server returned '+r.status);return r.json()}
+async function request(url, type='json'){
+ const http=window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.CapacitorHttp;
+ if(http){const r=await http.get({url, responseType:type, connectTimeout:15000, readTimeout:60000});
+  if(r.status<200||r.status>=300)throw new Error('Server returned '+r.status);
+  return type==='json'&&typeof r.data==='string'?JSON.parse(r.data):r.data}
+ const r=await fetch(url,{signal:AbortSignal.timeout(type==='text'?60000:20000)});
+ if(!r.ok)throw new Error('Server returned '+r.status);return type==='text'?r.text():r.json()
+}
+async function api(action,extra=''){return request(`${base}/player_api.php?username=${encodeURIComponent(A.user)}&password=${encodeURIComponent(A.pass)}${action?'&action='+action:''}${extra}`)}
+function mediaUrl(kind,id,ext){return `${base}/${kind}/${encodeURIComponent(A.user)}/${encodeURIComponent(A.pass)}/${encodeURIComponent(id)}.${encodeURIComponent(ext)}`}
 async function connect(a){
  $('#err').textContent='';let u=a.url.trim().replace(/\/player_api\.php.*$/,'').replace(/\/+$/,'');
  if(!u||!a.user||!a.pass){$('#err').textContent='Enter the server URL, username and password.';return}
@@ -177,7 +186,7 @@ async function connect(a){
   if(a.save){const l=store.get().filter(x=>!(x.url===u&&x.user===a.user));l.unshift({name:a.name||u,url:u,user:a.user,pass:a.pass});store.set(l)}
   const ex=j.user_info.exp_date;exp=ex&&ex!=='null'?new Date(ex*1000).toLocaleDateString():'No expiry';
   const ui=j.user_info;$('#hname').textContent=a.name||u;$('#m-exp').textContent=exp;$('#m-con').textContent=(ui.active_cons??0)+' / '+(ui.max_connections??'-');$('#m-st').textContent=ui.status||'Active';
-  cache={};$('#modal').classList.add('hide');['f-name','f-url','f-user','f-pass'].forEach(i=>$('#'+i).value='');renderSaved();show('home')}
+  cache={};xmlCache.clear();Object.keys(np).forEach(k=>delete np[k]);$('#modal').classList.add('hide');['f-name','f-url','f-user','f-pass'].forEach(i=>$('#'+i).value='');renderSaved();show('home')}
  catch(e){A=null;const m=e.message.includes('fetch')?'Could not reach the server. Check the URL.':e.message;$('#err').textContent=m;if($('#modal').classList.contains('hide'))alert(m)}
  $('#go').textContent='Save and connect'}
 const K={live:['get_live_categories','get_live_streams'],vod:['get_vod_categories','get_vod_streams'],series:['get_series_categories','get_series']};
@@ -195,7 +204,7 @@ function addHist(t,id){const h=hist();h[t]=[String(id),...(h[t]||[]).filter(x=>x
 function dlg(t,body,ok,fn){const d=$('#dlg');d.innerHTML=`<div class="card"><h1>${t}</h1>${body}<div id="derr" style="color:var(--bad);margin-top:8px"></div><div class="row"><button id="dx">Cancel</button>${ok?'<button class="pri" id="dok">'+ok+'</button>':''}</div></div>`;d.classList.remove('hide');$('#dx').onclick=()=>d.classList.add('hide');
  if(ok)$('#dok').onclick=()=>{const r=fn();if(r===false)return;if(r)$('#derr').textContent=r;else d.classList.add('hide')}}
 function listFor(){const c=cache[tab],hd=hidden(),bad=new Set(c.cats.filter(x=>hd.has(String(x.category_id))||(pin()&&!unl&&ADULT.test(x.category_name))).map(x=>String(x.category_id)));
- if(cat==='recent')return hist()[tab].map(id=>c.list.find(x=>String(x.stream_id||x.series_id)===id)).filter(Boolean);
+ if(cat==='recent')return hist()[tab].map(id=>c.list.find(x=>String(x.stream_id||x.series_id)===id)).filter(x=>x&&!bad.has(String(x.category_id))&&(!query||(x.name||'').toLowerCase().includes(query)));
  return c.list.filter(x=>!bad.has(String(x.category_id))&&(cat==='all'||x.category_id==cat)&&(!query||(x.name||'').toLowerCase().includes(query)))}
 function renderCats(){const hd=hidden(),c=cache[tab].cats.filter(x=>!hd.has(String(x.category_id))),r=hist()[tab].length;
  $('#cats').innerHTML=`<button data-c="all" class="${cat==='all'?'on':''}">All</button>`+(r?`<button data-c="recent" class="${cat==='recent'?'on':''}">Recently watched</button>`:'')+c.map(x=>`<button data-c="${esc(x.category_id)}" class="${cat==x.category_id?'on':''}">${esc(x.category_name)}${pin()&&!unl&&ADULT.test(x.category_name)?' 🔒':''}</button>`).join('')}
@@ -216,14 +225,14 @@ $('#list').onclick=e=>{const ep=e.target.closest('.ep');if(ep){playUrl(ep.datase
  if(e.target.id==='back'){renderList();return}
  const it=e.target.closest('.it');if(!it)return;const x=items[it.dataset.i];addHist(tab,x.stream_id||x.series_id);
  document.querySelectorAll('.it.on').forEach(n=>n.classList.remove('on'));it.classList.add('on');
- if(tab==='live')playLive(x);else if(tab==='vod')playUrl(`${base}/movie/${A.user}/${A.pass}/${x.stream_id}.${x.container_extension||'mp4'}`,false,{title:x.name,img:x.stream_icon,desc:x.rating?'Rating '+x.rating:''});
+ if(tab==='live')playLive(x);else if(tab==='vod')playUrl(mediaUrl('movie',x.stream_id,x.container_extension||'mp4'),false,{title:x.name,img:x.stream_icon,desc:x.rating?'Rating '+x.rating:''});
  else openSeries(x)};
 
 async function openSeries(s){const L=$('#list');L.className='poster';L.innerHTML='<div class="msg">Loading…</div>';
  try{const j=await api('get_series_info','&series_id='+s.series_id);const eps=j.episodes||{};
   let h=`<div class="sub"><button id="back">Back</button><b>${esc(s.name)}</b></div>`;
   Object.keys(eps).forEach(k=>{h+=`<div class="ssn">Season ${esc(k)}</div>`;
-   (Array.isArray(eps[k])?eps[k]:[]).forEach(e=>{h+=`<a class="ep" style="grid-column:1/-1" data-n="${esc(s.name+' S'+k+'E'+e.episode_num)}" data-u="${esc(`${base}/series/${A.user}/${A.pass}/${e.id}.${e.container_extension||'mp4'}`)}">${esc(e.episode_num)}. ${esc(e.title||'Episode')}</a>`})});
+   (Array.isArray(eps[k])?eps[k]:[]).forEach(e=>{h+=`<a class="ep" style="grid-column:1/-1" data-n="${esc(s.name+' S'+k+'E'+e.episode_num)}" data-u="${esc(mediaUrl('series',e.id,e.container_extension||'mp4'))}">${esc(e.episode_num)}. ${esc(e.title||'Episode')}</a>`})});
   L.innerHTML=h;const p=j.info&&j.info.plot;if(p)info({title:s.name,desc:p})}
  catch(e){L.innerHTML='<div class="msg">Could not load episodes.</div>'}}
 
@@ -239,17 +248,35 @@ const fmtT=s=>new Date(s*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-d
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);nq.push(e.target);pump()}}),{rootMargin:'200px'});
 function pump(){while(run<3&&nq.length){const el=nq.shift(),x=el.isConnected&&items[el.dataset.i];if(!x)continue;run++;
  fetchNow(x).then(t=>{const s=el.querySelector('.np');if(s&&t)s.textContent=t}).finally(()=>{run--;pump()})}}
-async function fetchNow(x){const k=x.stream_id;if(k in np)return np[k];try{const j=await api('get_short_epg','&stream_id='+k+'&limit=1');const e=(j.epg_listings||[])[0];return np[k]=e?b64(e.title):''}catch{return np[k]=''}}
-async function guide(x){const none='<div class="msg">No guide data for this channel.</div>';let h=none;
- try{let l=(await api('get_simple_data_table','&stream_id='+x.stream_id)).epg_listings||[];
-  if(!l.length)l=(await api('get_short_epg','&stream_id='+x.stream_id+'&limit=8')).epg_listings||[];
-  const n=Date.now()/1000;l=l.filter(e=>+e.stop_timestamp>n).slice(0,10);
-  if(l.length)h=l.map(e=>{const cur=+e.start_timestamp<=n,p=cur?Math.min(100,Math.round((n-e.start_timestamp)/(e.stop_timestamp-e.start_timestamp)*100)):0;
-   return `<div class="g${cur?' now':''}"><span class="mono">${fmtT(e.start_timestamp)}</span><span>${esc(b64(e.title))}${cur?`<i style="width:${p}%"></i>`:''}</span></div>`}).join('')}catch{}
+const xmlCache=new Map();
+async function xmlProgrammes(url,x,n){
+ if(!xmlCache.has(url))xmlCache.set(url,request(url,'text').then(PulseGuide.parseXml).catch(e=>{xmlCache.delete(url);throw e}));
+ const xml=await xmlCache.get(url);
+ return PulseGuide.current(PulseGuide.normalize(PulseGuide.xmltv(xml,x.epg_channel_id,x.name)),n)
+}
+async function programmes(x){
+ const id=encodeURIComponent(x.stream_id), n=Date.now()/1000;
+ if(A.guideUrl){try{const rows=await xmlProgrammes(A.guideUrl,x,n);if(rows.length)return rows}catch{}}
+ for(const action of ['get_simple_data_table','get_short_epg']){
+  try{const j=await api(action,'&stream_id='+id+(action==='get_short_epg'?'&limit=12':''));
+   const rows=PulseGuide.current(PulseGuide.normalize(j.epg_listings),n);if(rows.length)return rows}catch{}
+ }
+ try{return await xmlProgrammes(`${base}/xmltv.php?username=${encodeURIComponent(A.user)}&password=${encodeURIComponent(A.pass)}`,x,n)}catch{}
+ return []
+}
+async function fetchNow(x){const k=x.stream_id;if(k in np)return np[k];
+ try{const j=await api('get_short_epg','&stream_id='+encodeURIComponent(k)+'&limit=3');
+  const n=Date.now()/1000,e=PulseGuide.normalize(j.epg_listings).find(p=>p.start<=n&&p.end>n);
+  return np[k]=e?.title||''}catch{return ''}
+}
+async function guide(x){const rows=await programmes(x), n=Date.now()/1000;
+ const h=rows.length?rows.map(e=>{const cur=e.start<=n,p=cur?Math.min(100,Math.round((n-e.start)/(e.end-e.start)*100)):0;
+  return `<div class="g${cur?' now':''}"><span class="mono">${fmtT(e.start)}</span><span>${esc(e.title)}${cur?`<i style="width:${p}%"></i>`:''}</span></div>`}).join(''):'<div class="msg">No current guide data from this provider for this channel.</div>';
  const box=$('#epg');if(box&&guideFor===x.stream_id)box.innerHTML=h}
 function playLive(x){
- stop();const pref=localStorage.getItem('pulse_fmt')||'auto',order=pref==='auto'?['ts','hls']:[pref];let i=0,tmr;rec=0;
- const u=f=>`${base}/live/${A.user}/${A.pass}/${x.stream_id}.${f==='hls'?'m3u8':'ts'}`;
+ stop();const pref=localStorage.getItem('pulse_fmt')||'auto',
+  order=pref==='auto'?['ts','hls']:[pref];let i=0,tmr;rec=0;
+ const u=f=>mediaUrl('live',x.stream_id,f==='hls'?'m3u8':'ts');
  $('#nfo').innerHTML=`<div class="ih">${x.stream_icon?`<img class="lg" src="${esc(x.stream_icon)}" onerror="this.remove()">`:''}<h3>${esc(x.name)}</h3></div><div id="epg" class="d"><div class="msg">Loading guide…</div></div>`;
  $('#epg').insertAdjacentHTML('beforebegin','<h4 class="guide-title">Channel guide</h4>');
  guideFor=x.stream_id;guide(x);
@@ -265,13 +292,21 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||$('#app').classLis
  if(e.key==='f')v.ondblclick();else if(e.key==='m')v.muted=!v.muted;else if(e.key===' '){e.preventDefault();v.paused?v.play():v.pause()}});
 
 function renderSet(){const f=localStorage.getItem('pulse_fmt')||'auto',t=localStorage.getItem('pulse_12')==='1';
- const T=[['pl','Change playlist',''],['pin','Parental control',pin()?'PIN on':'Off'],['lang','Live stream format',{auto:'Auto',hls:'HLS',ts:'MPEG-TS'}[f]||'Auto'],
+ const T=[['pl','Change playlist',''],['guide','Custom XMLTV guide',A?.guideUrl?'Configured':'Optional'],['pin','Parental control',pin()?'PIN on':'Off'],['lang','Live stream format',{auto:'Auto',hls:'HLS',ts:'MPEG-TS'}[f]||'Auto'],
  ['hl','Hide live categories',''],['hv','Hide movie categories',''],['hs','Hide series categories',''],
  ['cl','Clear history: channels',''],['cv','Clear history: movies',''],['cs','Clear history: series',''],
  ['tf','Time format',t?'12-hour':'24-hour'],['wipe','Remove all playlists',''],['about','Version',VER?'v'+VER:'']];
  $('#sgrid').innerHTML=T.map(x=>`<button class="tile" data-s="${x[0]}">${x[1]}<small>${x[2]}</small></button>`).join('')}
 $('#sgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s,M={h:{l:'live',v:'vod',s:'series'}};
  if(k==='pl')return show('pl');
+ if(k==='guide'){
+  if(!A)return dlg('Connect first','<p>Connect a playlist before setting its guide URL.</p>');
+  return dlg('Custom XMLTV guide',`<p>Optional XMLTV URL from your provider. Leave empty to use the playlist server.</p><input id="guide-url" type="url" placeholder="https://example.com/guide.xml" value="${esc(A.guideUrl||'')}">`,'Save',()=>{
+   const url=$('#guide-url').value.trim();if(url&&!/^https?:\/\//i.test(url))return 'Enter an HTTP or HTTPS URL.';
+   A.guideUrl=url;const l=store.get().map(x=>x.url===A.url&&x.user===A.user?{...x,guideUrl:url}:x);
+   store.set(l);xmlCache.clear();renderSet()
+  })
+ }
  if(k==='lang'){const c=localStorage.getItem('pulse_fmt')||'auto';localStorage.setItem('pulse_fmt',{auto:'hls',hls:'ts',ts:'auto'}[c]||'auto');return renderSet()}
  if(k==='tf'){localStorage.setItem('pulse_12',localStorage.getItem('pulse_12')==='1'?'0':'1');return renderSet()}
  if(k==='wipe')return dlg('Remove all playlists','<p>This deletes every saved playlist from this PC.</p>','Remove',()=>{store.set([]);A=null;renderSaved();renderSet()});

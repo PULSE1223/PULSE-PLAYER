@@ -1,0 +1,13 @@
+{
+  "appId": "com.pulse.player",
+  "appName": "Pulse Player",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

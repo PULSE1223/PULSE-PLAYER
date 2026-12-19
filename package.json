@@ -1,20 +1,28 @@
 {
   "name": "pulse-player",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Pulse Player - Xtream Codes IPTV player",
   "author": "Pulse",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis --x64 --publish never"
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "build:mobile": "node scripts/build-mobile.js",
+    "sync:mobile": "npm run build:mobile && cap sync",
+    "test": "node --test",
+    "setup:android-signing": "node scripts/setup-android-signing.js"
   },
   "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11",
     "@fontsource/ibm-plex-mono": "5.3.2",
     "@fontsource/ibm-plex-sans": "5.3.1",
     "hls.js": "1.5.17",
     "mpegts.js": "1.7.3"
   },
   "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "@resvg/resvg-js": "2.6.2",
     "electron": "31.7.7",
     "electron-builder": "24.13.3"
   },
@@ -27,6 +35,7 @@
     "files": [
       "main.js",
       "index.html",
+      "guide.js",
       "preload.js",
       "node_modules/hls.js/dist/hls.min.js",
       "node_modules/mpegts.js/dist/mpegts.js",
@@ -35,7 +44,8 @@
       "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2",
       "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
       "build/icon.png",
-      "logo.svg"
+      "logo.svg",
+      "!node_modules/@capacitor/**"
     ],
     "win": {
       "target": "nsis",
