@@ -1,6 +1,6 @@
 {
   "name": "pulse-player",
-  "version": "1.1.0",
+  "version": "1.4.0",
   "description": "Pulse Player - Xtream Codes IPTV player",
   "author": "Pulse",
   "main": "main.js",
@@ -9,6 +9,8 @@
     "dist": "electron-builder --win nsis --x64 --publish never"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
     "hls.js": "1.5.17",
     "mpegts.js": "1.7.3"
   },
@@ -25,9 +27,13 @@
     "files": [
       "main.js",
       "index.html",
+      "preload.js",
       "node_modules/hls.js/dist/hls.min.js",
       "node_modules/mpegts.js/dist/mpegts.js",
-      "package.json"
+      "package.json",
+      "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2",
+      "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2",
+      "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2"
     ],
     "win": {
       "target": "nsis",
