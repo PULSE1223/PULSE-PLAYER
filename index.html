@@ -171,8 +171,17 @@ main{min-width:0;min-height:0}
 #side.pulse-expanded{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;outline:0;background:#000;display:block;overflow:hidden}
 #side.pulse-expanded #v{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;min-height:0;margin:0;padding:0;border:0;outline:0;aspect-ratio:auto;object-fit:cover;background:#000}
 #side.pulse-expanded > :not(#v):not(#tv-fullscreen){display:none!important}
-#side.pulse-expanded #tv-fullscreen{position:absolute;right:16px;bottom:16px;z-index:1;margin:0;opacity:0;pointer-events:none;background:var(--sf);color:var(--text)}
+#side.pulse-expanded #tv-fullscreen{position:absolute;right:16px;bottom:16px;z-index:1;margin:0;opacity:0;pointer-events:none;background:var(--sf);color:var(--text);transition:opacity .2s ease}
 #side.pulse-expanded.controls-visible #tv-fullscreen{opacity:1;pointer-events:auto}
+@keyframes pulse-screen-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulse-list-in{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+#pl:not(.hide),#home:not(.hide),#set:not(.hide),#app:not(.hide){animation:pulse-screen-in .22s cubic-bezier(.22,1,.36,1)}
+#list.list-enter{animation:pulse-list-in .2s cubic-bezier(.22,1,.36,1)}
+#cats button,.tab,.it,.pc,.ep{transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease}
+@media(prefers-reduced-motion:reduce){
+  #pl:not(.hide),#home:not(.hide),#set:not(.hide),#app:not(.hide),#list.list-enter{animation:none!important}
+  #cats button,.tab,.it,.pc,.ep,#side.pulse-expanded #tv-fullscreen{transition:none!important}
+}
 @media(max-height:550px){
   #home .hl .brand{gap:6px}
   #home .hr .lab{margin-bottom:4px}
@@ -476,7 +485,15 @@ async function setTab(t){if(t!=='live'){closeMulti();stop()}tab=t;$('#multi-tool
  }
  renderCats();renderList()}
 let tvCategoryRun=0;
-async function loadTvCategory(t,id){
+function focusFirstChannel(){
+ requestAnimationFrame(()=>{
+  const first=$('#list .it');if(!first)return;
+  if(!first.hasAttribute('tabindex'))first.tabIndex=0;
+  first.focus({preventScroll:true});
+  first.scrollIntoView?.({block:'nearest'});
+ });
+}
+async function loadTvCategory(t,id,focusList=false){
  const entry=cache[t],run=++tvCategoryRun;
  if(!entry?.partial)return;
  cat=id;entry.list=[];renderCats();
@@ -491,7 +508,7 @@ async function loadTvCategory(t,id){
    for(const row of rows)if(row&&typeof row==='object'&&String(row.category_id)===ids[i])list.push(row);
    $('#list').innerHTML='<div class="msg">Loading categories '+(i+1)+' / '+ids.length+'…</div>';
   }
-  entry.list=list;renderList();
+  entry.list=list;renderList();if(focusList)focusFirstChannel();
  }catch{
   if(run===tvCategoryRun&&tab===t){
    $('#list').innerHTML='<div class="msg">Could not load this category. Select it again to retry.</div>';
@@ -511,14 +528,15 @@ function listFor(){const c=cache[tab],hd=hidden(),bad=new Set(c.cats.filter(x=>h
 function renderCats(){const hd=hidden(),c=cache[tab].cats.filter(x=>!hd.has(String(x.category_id))),r=hist()[tab].length;
  $('#cats').innerHTML=`<button data-c="all" class="${cat==='all'?'on':''}">All</button>`+(r?`<button data-c="recent" class="${cat==='recent'?'on':''}">Recently watched</button>`:'')+c.map(x=>`<button data-c="${esc(x.category_id)}" class="${cat==x.category_id?'on':''}">${esc(x.category_name)}${pin()&&!unl&&ADULT.test(x.category_name)?' 🔒':''}</button>`).join('')}
 $('#cats').onclick=e=>{const c=e.target.dataset.c;if(c==null)return;const n=(cache[tab].cats.find(x=>String(x.category_id)===c)||{}).category_name||'';
- const go=()=>{if(cache[tab]?.partial&&c!=='recent')return loadTvCategory(tab,c);
-  cat=c;renderCats();renderList()};
+ const go=()=>{if(cache[tab]?.partial&&c!=='recent')return loadTvCategory(tab,c,true);
+  cat=c;renderCats();renderList();focusFirstChannel()};
  if(pin()&&!unl&&ADULT.test(n))dlg('Enter PIN','<input id="pn" type="password" maxlength="4" inputmode="numeric">','Unlock',()=>{if($('#pn').value!==pin())return 'Wrong PIN.';unl=true;go()});else go()};
 $('#q').oninput=e=>{query=e.target.value.toLowerCase();renderList()};
 
 function renderList(){const L=$('#list');L.className=tab==='live'?'live':'poster';L.scrollTop=0;
  items=listFor();shown=0;nq=[];L.innerHTML='';
- if(!items.length){L.className='';L.innerHTML='<div class="msg">Nothing found.</div>';return}more()}
+ if(!items.length){L.className='';L.innerHTML='<div class="msg">Nothing found.</div>';return}
+ more();L.classList.remove('list-enter');void L.offsetWidth;L.classList.add('list-enter')}
 function more(){const L=$('#list');if(shown>=items.length)return;const sl=items.slice(shown,shown+120);shown+=sl.length;
  const h=sl.map((x,i)=>{const img=x.stream_icon||x.cover||'';const idx=shown-sl.length+i;
   return `<div class="it" data-i="${idx}"><img loading="lazy" src="${esc(img)}" onerror="this.style.visibility='hidden'">${tab==='live'?`<span><b>${esc(x.name)}</b><em class="np"></em></span>`:`<span>${esc(x.name)}</span>`}</div>`}).join('');
