@@ -20,7 +20,9 @@ import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.dash.DashMediaSource;
 import androidx.media3.exoplayer.hls.HlsMediaSource;
+import androidx.media3.exoplayer.rtsp.RtspMediaSource;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.source.ProgressiveMediaSource;
 import androidx.media3.ui.PlayerView;
@@ -30,10 +32,14 @@ public class LivePlayerActivity extends Activity {
     private ExoPlayer player;
     private PlayerView playerView;
     private LinearLayout errorPanel;
+    private TextView errorMessage;
     private Button retryButton;
     private LinearLayout controls;
     private TextView title;
     private Button playPause;
+    private int failures = 0;
+    private String currentFormat = "hls";
+    private final Runnable retryRunnable = this::prepareStream;
     private final Runnable hideControls = () -> {
         if (controls != null) controls.setVisibility(View.GONE);
     };
@@ -84,14 +90,16 @@ public class LivePlayerActivity extends Activity {
         errorPanel.setOrientation(LinearLayout.VERTICAL);
         errorPanel.setGravity(Gravity.CENTER);
         errorPanel.setBackgroundColor(0xdd0a0a0a);
-        TextView message = new TextView(this);
-        message.setText("This stream could not be played.");
-        message.setTextColor(0xffffffff);
-        message.setTextSize(22);
-        errorPanel.addView(message);
+        errorMessage = new TextView(this);
+        errorMessage.setText("This stream could not be played.");
+        errorMessage.setTextColor(0xffffffff);
+        errorMessage.setTextSize(22);
+        errorPanel.addView(errorMessage);
         retryButton = new Button(this);
         retryButton.setText("Retry");
         retryButton.setOnClickListener(v -> {
+            failures = 0;
+            errorPanel.removeCallbacks(retryRunnable);
             errorPanel.setVisibility(View.GONE);
             prepareStream();
         });
@@ -156,13 +164,32 @@ public class LivePlayerActivity extends Activity {
         player.addListener(new Player.Listener() {
             @Override public void onIsPlayingChanged(boolean playing) {
                 playPause.setText(player != null && player.getPlayWhenReady() ? "Pause" : "Play");
+                if (playing) {
+                    failures = 0;
+                    errorPanel.removeCallbacks(retryRunnable);
+                    errorPanel.setVisibility(View.GONE);
+                }
             }
             @Override public void onPlayerError(PlaybackException error) {
+                failures++;
                 controls.setVisibility(View.GONE);
                 errorPanel.setVisibility(View.VISIBLE);
+                errorPanel.removeCallbacks(retryRunnable);
+                if (failures >= 5) {
+                    currentFormat = "hls".equals(currentFormat) ? "ts" : "hls";
+                    failures = 0;
+                    errorMessage.setText("Switching to " + currentFormat.toUpperCase() + "…");
+                    errorPanel.postDelayed(retryRunnable, 1000);
+                } else {
+                    errorMessage.setText("Reconnecting · " + failures + "/5");
+                    long delay = Math.min(8000L, 1000L << Math.max(0, failures - 1));
+                    errorPanel.postDelayed(retryRunnable, delay);
+                }
                 retryButton.requestFocus();
             }
         });
+        currentFormat = getIntent().getStringExtra("format");
+        if (currentFormat == null) currentFormat = "hls";
         playerView.setPlayer(player);
         prepareStream();
         showControls();
@@ -171,23 +198,33 @@ public class LivePlayerActivity extends Activity {
     private void prepareStream() {
         if (player == null) return;
         String url = getIntent().getStringExtra("url");
-        String format = getIntent().getStringExtra("format");
+        String format = currentFormat;
         if (url == null) { finish(); return; }
+        if ("hls".equals(format) && url.endsWith(".ts")) url = url.substring(0, url.length() - 3) + ".m3u8";
+        else if ("ts".equals(format) && url.endsWith(".m3u8")) url = url.substring(0, url.length() - 5) + ".ts";
         DefaultHttpDataSource.Factory dataSource = new DefaultHttpDataSource.Factory()
             .setUserAgent("Pulse Player").setConnectTimeoutMs(30000).setReadTimeoutMs(60000)
             .setAllowCrossProtocolRedirects(true);
         MediaItem item = new MediaItem.Builder().setUri(url)
             .setLiveConfiguration(new MediaItem.LiveConfiguration.Builder()
                 .setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build()).build();
-        MediaSource source = "hls".equals(format)
-            ? new HlsMediaSource.Factory(dataSource).createMediaSource(item)
-            : new ProgressiveMediaSource.Factory(dataSource).createMediaSource(item);
+        MediaSource source;
+        if ("hls".equals(format)) {
+            source = new HlsMediaSource.Factory(dataSource).createMediaSource(item);
+        } else if ("dash".equals(format)) {
+            source = new DashMediaSource.Factory(dataSource).createMediaSource(item);
+        } else if ("rtsp".equals(format) || url.toLowerCase().startsWith("rtsp://") || url.toLowerCase().startsWith("rtsps://")) {
+            source = new RtspMediaSource.Factory().createMediaSource(item);
+        } else {
+            source = new ProgressiveMediaSource.Factory(dataSource).createMediaSource(item);
+        }
         player.setMediaSource(source);
         player.prepare();
         player.play();
     }
 
     @Override protected void onStop() {
+        errorPanel.removeCallbacks(retryRunnable);
         controls.removeCallbacks(hideControls);
         playerView.setPlayer(null);
         if (player != null) { player.release(); player = null; }

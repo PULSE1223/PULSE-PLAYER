@@ -1,6 +1,6 @@
 {
   "name": "pulse-player",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "description": "Pulse Player - Xtream Codes IPTV player",
   "author": "Pulse",
   "main": "main.js",
@@ -52,6 +52,7 @@
       "fullscreen.js",
       "playback.js",
       "playlist-check.js",
+      "playlist-formats.js",
       "preload.js",
       "node_modules/hls.js/dist/hls.min.js",
       "node_modules/mpegts.js/dist/mpegts.js",

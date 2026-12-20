@@ -5,7 +5,7 @@
 <h1 align="center">Pulse Player</h1>
 
 <p align="center">
-  A fast, clean, open-source IPTV player for Xtream Codes — built for Windows, macOS, Linux, Android, and Fire TV.
+  A fast, clean, open-source IPTV player for Xtream Codes, M3U/M3U8, and Stalker Portals — built for Windows, macOS, Linux, Android, and Fire TV.
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
   <img src="docs/pulse-player-home.png" alt="Pulse Player home screen" width="760">
 </p>
 
-> **Note:** Pulse Player is a media player only. It does not provide any channels, movies, series, or subscriptions. You need your own Xtream Codes account from a provider, and you should only watch content you have the right to access.
+> **Note:** Pulse Player is a media player only. It does not provide any channels, movies, series, or subscriptions. You need your own Xtream Codes, M3U/M3U8, or Stalker Portal account from a provider, and you should only watch content you have the right to access.
 
 ---
 
@@ -39,8 +39,8 @@ Get the latest version from the [Releases page](https://github.com/djs122/PULSE-
 ## Getting Started
 
 1. Open Pulse Player and select **Add playlist**.
-2. Enter a playlist name, your provider’s **Server URL**, **Username**, and **Password**.
-3. Select **Save and connect** — Pulse verifies your login and loads your catalog with live progress bars.
+2. Choose **Xtream Codes**, **M3U / M3U8 (URL or file)**, or **Stalker Portal (MAC)**.
+3. Enter your provider’s details (or import a local `.m3u` / `.m3u8` file) and select **Save and connect**.
 4. Pick **Live TV**, **Movies**, or **Series** from the Home screen and start watching.
 
 ---
@@ -48,8 +48,8 @@ Get the latest version from the [Releases page](https://github.com/djs122/PULSE-
 ## Features
 
 - **Cross-Platform Experience** — One unified, clean interface across **Windows, macOS, Linux, Android phones/tablets, Android TV, and Fire TV**.
-- **Live TV, Movies & Series** — Browse your full Xtream Codes catalog with instant category filtering and search.
-- **Smart Auto-Reconnecting Playback** — Automatically retries dropped live streams with smooth backoff and switches between **HLS** and **MPEG-TS** after 5 consecutive failures.
+- **Live TV, Movies & Series** — Browse your full catalog from **Xtream Codes**, **M3U/M3U8 URL or local file**, or **Stalker Portal (MAC)** with instant category filtering and search.
+- **Smart Auto-Reconnecting Playback** — Automatically retries dropped streams across Live TV, Movies, Series, and Android ExoPlayer, supporting **HLS**, **MPEG-TS**, **HTTP-FLV**, **MPEG-DASH**, direct video, and **RTSP** (Android/Fire TV), with automatic format switching after 5 consecutive failures.
 - **True Full-Screen Mode** — Distraction-free full-screen playback across desktop, mobile, and TV. On Fire TV and Android TV, press **Back** on the remote to exit cleanly.
 - **Multi-View (2 or 4 Streams)** — Watch up to 4 live channels at once on desktop and mobile with independent audio selection (**Listen**), channel swapping, and quick exit back to single view.
 - **TV-Optimized Performance** — Built for remotes and D-pads with clear focus highlights and fast category-by-category loading so large playlists stay snappy on TV boxes.

@@ -93,9 +93,10 @@ main{grid-template-columns:320px 1fr 320px}
 .ih{display:flex;align-items:center;gap:14px;margin-bottom:14px}.ih h3{margin:0}.lg{width:40px;height:40px;object-fit:contain}
 .g{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}.g.now{color:var(--text)}.g i{display:block;height:2px;background:var(--acc);margin-top:6px}
 .screen{position:relative}
-.mark{width:32px;height:32px;display:block}
 .home-mark{width:104px;height:104px}
-.corner,#hm{padding:0;border:0;background:transparent;line-height:0}
+.corner,#hm{padding:0;border:0;background:transparent;line-height:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.corner:focus,#hm:focus{outline:none!important;background:transparent!important}
+.mark{width:32px;height:32px;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
 .corner:hover,#hm:hover{border:0}
 .corner{position:absolute;top:18px;left:22px;z-index:4}
 .hl .brand{flex-direction:column;gap:16px}
@@ -121,7 +122,7 @@ main{grid-template-columns:320px 1fr 320px}
 .mark{--mark-blue:var(--acc)}
 main{grid-template-columns:minmax(160px,1fr) minmax(0,3.2fr) minmax(160px,1fr)}
 #side{grid-column:2;grid-row:1;overflow:hidden;align-items:stretch}
-#v{flex:none;max-height:52vh;object-fit:contain}
+#v{flex:none;max-height:38vh;object-fit:contain}
 #nfo{flex:1;min-height:0;overflow:auto}
 #cats,#list{padding:12px 12px 20px}
 #cats::before,#list.live::before{display:block;text-align:center;font-size:16px;font-weight:500;color:var(--text);padding:6px 0 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
@@ -183,27 +184,32 @@ main{min-width:0;min-height:0}
 }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="none" stroke="#262626"/><path d="M8 34h9l4-12 7 24 4-12h8" fill="none" stroke="var(--acc)" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 22l14 12-14 12z" fill="var(--acc)"/></symbol></svg>
-<section id="pl" class="screen hide"><button type="button" class="corner" data-go="home" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button><div class="plw"><div class="pll"><div class="brand">Pulse Player</div><p class="note">A player for Xtream Codes services. It includes no channels, movies or subscriptions.</p></div><div class="plr"><div class="lab">playlists</div><div class="check-row"><span id="check-summary" role="status"></span><button id="retry-check" type="button">Check again</button></div><div id="pgrid"></div></div></div></section>
+<section id="pl" class="screen hide"><button type="button" class="corner" data-go="home" tabindex="-1" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button><div class="plw"><div class="pll"><div class="brand">Pulse Player</div><p class="note">A player for Xtream Codes services. It includes no channels, movies or subscriptions.</p></div><div class="plr"><div class="lab">playlists</div><div class="check-row"><span id="check-summary" role="status"></span><button id="retry-check" type="button">Check again</button></div><div id="pgrid"></div></div></div></section>
 <section id="home" class="screen hide"><div class="hl"><div class="brand"><svg class="mark home-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>Pulse</div><div class="hname" id="hname"></div><nav class="idx"><button data-go="live">Live TV</button><button data-go="vod">Movies</button><button data-go="series">Series</button></nav></div><aside class="hr"><div><div class="lab">account</div><dl class="m"><dt>expires</dt><dd id="m-exp">-</dd><dt>connections</dt><dd id="m-con">-</dd><dt>status</dt><dd id="m-st">-</dd></dl></div><div class="nav"><button class="ln" data-go="pl">Playlists</button><button class="ln" data-go="set">Settings</button><button class="ln" id="exit">Exit</button></div></aside></section>
-<section id="set" class="screen hide"><button type="button" class="corner" data-go="home" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button><div class="plw"><div class="pll"><div class="brand">Settings</div><button class="ln" data-go="home">Back to home</button></div><div class="plr"><div class="lab">options</div><div class="sgrid" id="sgrid"></div></div></div></section>
+<section id="set" class="screen hide"><button type="button" class="corner" data-go="home" tabindex="-1" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button><div class="plw"><div class="pll"><div class="brand">Settings</div><button class="ln" data-go="home">Back to home</button></div><div class="plr"><div class="lab">options</div><div class="sgrid" id="sgrid"></div></div></div></section>
 <section id="app" class="hide">
-<header><div class="hdr-l"><button type="button" id="hm" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button></div><div class="tabs"><button class="tab on" data-t="live">Live TV</button><button class="tab" data-t="vod">Movies</button><button class="tab" data-t="series">Series</button></div><div class="hdr-r"><input id="q" placeholder="Search"><button data-go="home">Home</button></div></header>
+<header><div class="hdr-l"><button type="button" id="hm" tabindex="-1" aria-label="Home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg></button></div><div class="tabs"><button class="tab on" data-t="live">Live TV</button><button class="tab" data-t="vod">Movies</button><button class="tab" data-t="series">Series</button></div><div class="hdr-r"><input id="q" placeholder="Search"><button data-go="home">Home</button></div></header>
 <main><nav id="cats"></nav><div id="list" class="live"></div>
 <aside id="side"><div class="multi-tools" id="multi-tools" hidden><button id="multi-toggle" type="button">Multi-view</button><label id="multi-size" hidden>Views <select id="multi-count"><option value="2">2</option><option value="4">4</option></select></label><span id="multi-help" hidden>Select a view, then choose a channel.</span></div><video id="v" controls></video><div id="play-status" role="status" hidden></div><div id="multi-grid" hidden></div><button id="tv-fullscreen" type="button" hidden>Full screen</button><div id="nfo"><div class="msg">Pick something to watch.</div></div></aside></main>
 </section>
 <div id="catalog-load" hidden><div id="catalog-card"><h1>Loading your playlist</h1><p class="catalog-state">Downloading your provider’s catalog</p><div id="catalog-rows" role="status" aria-live="polite"></div><div class="row" id="catalog-buttons" hidden><button id="catalog-retry">Retry failed lists</button><button id="catalog-continue" class="pri">Continue</button></div></div></div>
 <div id="dlg" class="hide"></div>
-<div id="modal" class="hide"><div class="card"><h1 id="playlist-form-title">Add playlist</h1><p>Xtream Codes login details from your provider.</p>
-<label>Playlist name</label><input id="f-name" placeholder="My IPTV">
-<label>Server URL</label><input id="f-url" placeholder="http://example.com:8080">
-<label>Username</label><input id="f-user" autocomplete="off">
-<label>Password</label><input id="f-pass" type="password" autocomplete="off">
+<div id="modal" class="hide"><div class="card"><h1 id="playlist-form-title">Add playlist</h1><p id="playlist-form-hint">Xtream Codes login details from your provider.</p>
+<label for="f-type">Login type</label><select id="f-type"><option value="xtream">Xtream Codes</option><option value="m3u">M3U / M3U8 (URL or file)</option><option value="stalker">Stalker Portal (MAC)</option></select>
+<label for="f-name">Playlist name</label><input id="f-name" placeholder="My IPTV">
+<div id="f-group-url"><label id="f-url-label" for="f-url">Server URL</label><input id="f-url" placeholder="http://example.com:8080"></div>
+<div id="f-group-xtream"><label for="f-user">Username</label><input id="f-user" autocomplete="off">
+<label for="f-pass">Password</label><input id="f-pass" type="password" autocomplete="off"></div>
+<div id="f-group-m3u" hidden><label for="f-file">Or import local M3U file</label><input id="f-file" type="file" accept=".m3u,.m3u8,text/plain,audio/x-mpegurl">
+<label for="f-guide">XMLTV guide URL (optional)</label><input id="f-guide" type="url" placeholder="https://example.com/guide.xml"></div>
+<div id="f-group-stalker" hidden><label for="f-mac">MAC address</label><input id="f-mac" placeholder="00:1A:79:XX:XX:XX" autocomplete="off"></div>
 <div id="err"></div><div class="row"><button id="cancel">Cancel</button><button class="pri" id="go">Save and connect</button></div></div></div>
 <script src="node_modules/hls.js/dist/hls.min.js"></script>
 <script src="node_modules/mpegts.js/dist/mpegts.js"></script>
 <script src="guide.js"></script>
 <script src="playback.js"></script>
 <script src="playlist-check.js"></script>
+<script src="playlist-formats.js"></script>
 <script>
 const $=s=>document.querySelector(s), v=$('#v');
 const store={get:()=>JSON.parse(localStorage.getItem('pulse_accts')||'[]'),set:a=>localStorage.setItem('pulse_accts',JSON.stringify(a))};
@@ -220,19 +226,42 @@ function paintHealth(){
  health.forEach((s,i)=>{const el=$('[data-health="'+i+'"]');if(el){el.textContent=s.text;el.dataset.state=s.state}});
  const summary=$('#check-summary');if(summary)summary.textContent=health.some(s=>s.state==='checking')?'Checking saved playlists…':health.length?'Startup checks complete':'No saved playlists';
 }
+function acctKey(x){return (x?.type||'xtream')+'|'+(x?.url||'')+'|'+(x?.user||x?.mac||'')}
+function acctType(x){return x?.type||'xtream'}
+let importedM3U='';
+function syncFormFields(){
+ const t=$('#f-type').value;
+ $('#f-group-xtream').hidden=t!=='xtream';
+ $('#f-group-m3u').hidden=t!=='m3u';
+ $('#f-group-stalker').hidden=t!=='stalker';
+ $('#f-url-label').textContent=t==='m3u'?'M3U / M3U8 URL':t==='stalker'?'Portal URL':'Server URL';
+ $('#f-url').placeholder=t==='m3u'?'https://example.com/playlist.m3u8':t==='stalker'?'http://example.com/c/':'http://example.com:8080';
+ $('#playlist-form-hint').textContent=t==='m3u'?'Paste an M3U/M3U8 link or import a local playlist file.':t==='stalker'?'Enter your Stalker / MAG portal URL and MAC address.':'Xtream Codes login details from your provider.';
+}
+$('#f-type').onchange=syncFormFields;
+$('#f-file').onchange=e=>{
+ const f=e.target.files?.[0];if(!f){importedM3U='';return}
+ const reader=new FileReader();
+ reader.onload=()=>{importedM3U=String(reader.result||'');if(!$('#f-name').value.trim())$('#f-name').value=f.name.replace(/\.(m3u8?|txt)$/i,'')};
+ reader.onerror=()=>{$('#err').textContent='Could not read that file.'};
+ reader.readAsText(f);
+};
 function renderSaved(){const a=store.get();
- $('#pgrid').innerHTML=a.map((x,i)=>`<div class="pc" data-u="${i}" tabindex="0"><div class="pc-actions"><button type="button" data-edit="${i}" title="Edit playlist" aria-label="Edit playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button><button type="button" class="rm" data-d="${i}" title="Remove playlist" aria-label="Remove playlist">&times;</button></div><b>${esc(x.name||x.url)}</b><span class="h">${esc(x.url)}</span><span class="health" data-health="${i}"></span>${A&&A.url===x.url&&A.user===x.user?'<span class="badge">Connected</span>':''}</div>`).join('')+'<div class="pc add" id="addp" tabindex="0"><b>+</b>Add playlist</div>';paintHealth();}
+ $('#pgrid').innerHTML=a.map((x,i)=>{const t=acctType(x);const sub=t==='m3u-file'?'Local M3U file':t==='stalker'?esc(x.url)+' · '+esc(x.mac):esc(x.url);const tag=t==='xtream'?'':` · ${t==='stalker'?'Stalker':'M3U'}`;return `<div class="pc" data-u="${i}" tabindex="0"><div class="pc-actions"><button type="button" data-edit="${i}" title="Edit playlist" aria-label="Edit playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg></button><button type="button" class="rm" data-d="${i}" title="Remove playlist" aria-label="Remove playlist">&times;</button></div><b>${esc(x.name||x.url)}${tag}</b><span class="h">${sub}</span><span class="health" data-health="${i}"></span>${A&&acctKey(A)===acctKey(x)?'<span class="badge">Connected</span>':''}</div>`}).join('')+'<div class="pc add" id="addp" tabindex="0"><b>+</b>Add playlist</div>';paintHealth();}
 function playlistForm(index=null){
- editingIndex=index;
+ editingIndex=index;importedM3U='';$('#f-file').value='';
  const x=index==null?{}:store.get()[index];if(!x)return;
  $('#playlist-form-title').textContent=index==null?'Add playlist':'Edit playlist';
  $('#go').textContent=index==null?'Save and connect':'Save changes';
- for(const key of ['name','url','user','pass'])$('#f-'+key).value=x[key]||'';
+ const t=acctType(x)==='m3u-file'?'m3u':acctType(x);
+ $('#f-type').value=t;syncFormFields();
+ for(const key of ['name','url','user','pass','guide','mac']){const el=$('#f-'+key);if(el)el.value=x[key==='guide'?'guideUrl':key]||'';}
+ if(acctType(x)==='m3u-file')$('#f-url').value='';
  $('#err').textContent='';$('#modal').classList.remove('hide');$('#f-name').focus();
 }
 function closePlaylistForm(){
- editingIndex=null;$('#modal').classList.add('hide');$('#err').textContent='';
- for(const key of ['name','url','user','pass'])$('#f-'+key).value='';
+ editingIndex=null;importedM3U='';$('#f-file').value='';$('#modal').classList.add('hide');$('#err').textContent='';
+ for(const key of ['name','url','user','pass','guide','mac']){const el=$('#f-'+key);if(el)el.value='';}
 }
 $('#pgrid').onclick=e=>{
  const edit=e.target.closest('[data-edit]'),remove=e.target.closest('[data-d]');
@@ -246,17 +275,44 @@ $('#pgrid').addEventListener('keydown',e=>{
 });
 $('#cancel').onclick=closePlaylistForm;
 $('#go').onclick=()=>{
- const data={name:$('#f-name').value.trim(),url:$('#f-url').value.trim().replace(/\/+$/,''),user:$('#f-user').value.trim(),pass:$('#f-pass').value};
+ const formType=$('#f-type').value;
+ const name=$('#f-name').value.trim();
+ const rawUrl=$('#f-url').value.trim().replace(/\/+$/,'');
+ const guideUrl=$('#f-guide').value.trim();
+ let data;
+ if(formType==='m3u'){
+  if(importedM3U){
+   data={type:'m3u-file',name:name||'Local M3U',url:'local://'+Date.now(),m3uContent:importedM3U,guideUrl};
+  }else if(editingIndex!=null&&store.get()[editingIndex]?.type==='m3u-file'&&!rawUrl){
+   const old=store.get()[editingIndex];
+   data={...old,name:name||old.name,guideUrl};
+  }else{
+   if(!rawUrl){$('#err').textContent='Enter an M3U/M3U8 URL or import a local file.';return}
+   data={type:'m3u',name:name||rawUrl,url:rawUrl,guideUrl};
+  }
+ }else if(formType==='stalker'){
+  try{
+   const url=PulseFormats.normalizePortalUrl(rawUrl);
+   const mac=PulseFormats.validateMac($('#f-mac').value);
+   data={type:'stalker',name:name||url,url,mac,guideUrl};
+  }catch(err){$('#err').textContent=err.message;return}
+ }else{
+  data={type:'xtream',name,url:rawUrl,user:$('#f-user').value.trim(),pass:$('#f-pass').value};
+ }
  if(editingIndex==null)return connect({...data,save:true});
  const l=store.get(),old=l[editingIndex];if(!old){closePlaylistForm();return}
- if(!data.url||!data.user||!data.pass){$('#err').textContent='Enter the server URL, username and password.';return}
- if(!/^https?:\/\//i.test(data.url))data.url='http://'+data.url;
- try{const u=new URL(data.url);if(!u.hostname||u.username||u.password)throw new Error()}catch{$('#err').textContent='Enter a valid server URL.';return}
- if(l.some((x,i)=>i!==editingIndex&&x.url===data.url&&x.user===data.user)){$('#err').textContent='A playlist with this server and username already exists.';return}
- l[editingIndex]={...old,...data,name:data.name||data.url};store.set(l);
- if(A&&A.url===old.url&&A.user===old.user){
-  if(old.url!==data.url||old.user!==data.user||old.pass!==data.pass){A=null;base='';cache={};xmlCache.clear();unl=false;show('pl')}
-  else{A.name=l[editingIndex].name;$('#hname').textContent=A.name}
+ if(data.type==='xtream'){
+  if(!data.url||!data.user||!data.pass){$('#err').textContent='Enter the server URL, username and password.';return}
+  if(!/^https?:\/\//i.test(data.url))data.url='http://'+data.url;
+  try{const u=new URL(data.url);if(!u.hostname||u.username||u.password)throw new Error()}catch{$('#err').textContent='Enter a valid server URL.';return}
+ }else if(data.type==='m3u'){
+  try{const u=new URL(data.url);if(!['http:','https:'].includes(u.protocol))throw new Error()}catch{$('#err').textContent='Enter a valid HTTP or HTTPS M3U URL.';return}
+ }
+ if(l.some((x,i)=>i!==editingIndex&&acctKey(x)===acctKey(data))){$('#err').textContent='A playlist with these details already exists.';return}
+ try{l[editingIndex]={...old,...data,name:data.name||data.url};store.set(l)}catch{$('#err').textContent='This playlist is too large to save locally.';return}
+ if(A&&acctKey(A)===acctKey(old)){
+  if(old.url!==data.url||old.user!==data.user||old.pass!==data.pass||old.mac!==data.mac||old.type!==data.type||old.m3uContent!==data.m3uContent){A=null;base='';cache={};xmlCache.clear();unl=false;show('pl')}
+  else{A.name=l[editingIndex].name;A.guideUrl=l[editingIndex].guideUrl;$('#hname').textContent=A.name}
  }
  closePlaylistForm();checkSaved();
 };
@@ -272,13 +328,30 @@ async function request(url, type='json', fresh=false){
 }
 async function api(action,extra=''){return request(`${base}/player_api.php?username=${encodeURIComponent(A.user)}&password=${encodeURIComponent(A.pass)}${action?'&action='+action:''}${extra}`)}
 function mediaUrl(kind,id,ext){return `${base}/${kind}/${encodeURIComponent(A.user)}/${encodeURIComponent(A.pass)}/${encodeURIComponent(id)}.${encodeURIComponent(ext)}`}
+async function stalkerApi(portalUrl,mac,token,params){
+ const root=portalUrl.replace(/\/c$/i,'');
+ const ep=root+'/portal.php?'+params+'&JsHttpRequest=1-xml';
+ const headers={'Cookie':'mac='+encodeURIComponent(mac),'X-User-Agent':'Model: MAG250; Link: WiFi'};
+ if(token)headers['Authorization']='Bearer '+token;
+ const http=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.CapacitorHttp;
+ if(http){const r=await http.get({url:ep,headers,responseType:'json',connectTimeout:15000,readTimeout:30000});
+  if(r.status<200||r.status>=300)throw new Error('Portal returned '+r.status);
+  return typeof r.data==='string'?JSON.parse(r.data):r.data}
+ const r=await fetch(ep,{headers,signal:AbortSignal.timeout(30000)});
+ if(!r.ok)throw new Error('Portal returned '+r.status);return r.json();
+}
 function checkSaved(){
  const list=store.get(),run=++healthRun;let next=0;
  health=list.map(()=>({state:'checking',text:'Checking server…'}));renderSaved();
  async function worker(){
   while(run===healthRun&&next<list.length){
-   const i=next++;
-   try{await PulsePlaylist.check(list[i],u=>request(u,'json',true));if(run===healthRun)health[i]={state:'ok',text:'Server and login verified'}}
+   const i=next++,item=list[i],t=acctType(item);
+   try{
+    if(t==='m3u-file'){if(run===healthRun)health[i]={state:'ok',text:'Local playlist ready'}}
+    else if(t==='m3u'){const txt=await request(item.url,'text',true);if(!txt||!/#EXTM3U|#EXTINF|https?:\/\//i.test(txt))throw new Error('Invalid M3U playlist.');if(run===healthRun)health[i]={state:'ok',text:'M3U playlist reachable'}}
+    else if(t==='stalker'){const j=await stalkerApi(item.url,item.mac,'','type=stb&action=handshake&token=');if(!j?.js?.token)throw new Error('Portal handshake failed.');if(run===healthRun)health[i]={state:'ok',text:'Stalker portal verified'}}
+    else{await PulsePlaylist.check(item,u=>request(u,'json',true));if(run===healthRun)health[i]={state:'ok',text:'Server and login verified'}}
+   }
    catch(e){if(run===healthRun)health[i]={state:'error',text:e.message}}
    if(run===healthRun)paintHealth();
   }
@@ -288,18 +361,51 @@ function checkSaved(){
 $('#retry-check').onclick=checkSaved;
 async function connect(a){
  if(!a)return;
+ const t=acctType(a);
  $('#err').textContent='';$('#go').textContent='Connecting…';$('#go').disabled=true;
- try{const {url:u,userInfo:ui}=await PulsePlaylist.check(a,u=>request(u,'json',true));
-  if(a.save){const l=store.get().filter(x=>!(x.url===u&&x.user===a.user));l.unshift({name:a.name||u,url:u,user:a.user,pass:a.pass});store.set(l)}
-  A={...a,url:u};base=u;const ex=ui.exp_date;exp=ex&&ex!=='null'?new Date(ex*1000).toLocaleDateString():'No expiry';
-  $('#hname').textContent=a.name||u;$('#m-exp').textContent=exp;$('#m-con').textContent=(ui.active_cons??0)+' / '+(ui.max_connections??'-');$('#m-st').textContent=ui.status||'Active';
-  cache={};xmlCache.clear();unl=false;Object.keys(np).forEach(k=>delete np[k]);$('#modal').classList.add('hide');['f-name','f-url','f-user','f-pass'].forEach(i=>$('#'+i).value='');
-  await loadCatalog();checkSaved();show('home')}
- catch(e){$('#err').textContent=e.message;if($('#modal').classList.contains('hide')){
-  const i=store.get().findIndex(x=>x.url===a.url&&x.user===a.user);
+ try{
+  cache={};xmlCache.clear();unl=false;Object.keys(np).forEach(k=>delete np[k]);
+  if(t==='m3u'||t==='m3u-file'){
+   const text=t==='m3u-file'?a.m3uContent:await request(a.url,'text',true);
+   const parsed=PulseFormats.parseM3U(text);
+   if(!parsed.live.list.length&&!parsed.vod.list.length&&!parsed.series.list.length)throw new Error('No playable entries found in this M3U playlist.');
+   const entry={type:t,name:a.name||a.url,url:a.url,guideUrl:a.guideUrl||parsed.guideUrl||'',...(t==='m3u-file'?{m3uContent:a.m3uContent}:{})};
+   if(a.save){const l=store.get().filter(x=>acctKey(x)!==acctKey(entry));l.unshift(entry);store.set(l)}
+   A=entry;base='';cache={live:parsed.live,vod:parsed.vod,series:parsed.series};
+   $('#hname').textContent=entry.name;$('#m-exp').textContent='N/A';$('#m-con').textContent=t==='m3u-file'?'Local M3U':'M3U URL';$('#m-st').textContent='Active';
+   closePlaylistForm();checkSaved();show('home');
+  }else if(t==='stalker'){
+   const url=PulseFormats.normalizePortalUrl(a.url),mac=PulseFormats.validateMac(a.mac);
+   const hs=await stalkerApi(url,mac,'','type=stb&action=handshake&token=');
+   const token=hs?.js?.token;if(!token)throw new Error('Portal rejected the MAC address or handshake failed.');
+   const [gRes,cRes]=await Promise.all([
+    stalkerApi(url,mac,token,'type=itv&action=get_genres'),
+    stalkerApi(url,mac,token,'type=itv&action=get_all_channels')
+   ]);
+   const cats=(Array.isArray(gRes?.js)?gRes.js:[]).map(g=>({category_id:String(g.id),category_name:String(g.title||'Category')}));
+   const rawCh=cRes?.js?.data||cRes?.js||[];
+   const list=(Array.isArray(rawCh)?rawCh:[]).map(ch=>{
+    const cmd=String(ch.cmd||'').replace(/^ffmpeg\s+/i,'').trim();
+    return {stream_id:String(ch.id),name:String(ch.name||'Channel'),stream_icon:ch.logo||'',category_id:String(ch.tv_genre_id||'1'),cmd,direct_url:/^https?:\/\//i.test(cmd)?cmd:''};
+   });
+   const entry={type:'stalker',name:a.name||url,url,mac,guideUrl:a.guideUrl||''};
+   if(a.save){const l=store.get().filter(x=>acctKey(x)!==acctKey(entry));l.unshift(entry);store.set(l)}
+   A={...entry,token};base=url;cache={live:{cats,list},vod:{cats:[],list:[]},series:{cats:[],list:[]}};
+   $('#hname').textContent=entry.name;$('#m-exp').textContent='N/A';$('#m-con').textContent='MAC';$('#m-st').textContent='Active';
+   closePlaylistForm();checkSaved();show('home');
+  }else{
+   const {url:u,userInfo:ui}=await PulsePlaylist.check(a,u=>request(u,'json',true));
+   if(a.save){const l=store.get().filter(x=>!(x.url===u&&x.user===a.user&&acctType(x)==='xtream'));l.unshift({type:'xtream',name:a.name||u,url:u,user:a.user,pass:a.pass});store.set(l)}
+   A={...a,type:'xtream',url:u};base=u;const ex=ui.exp_date;exp=ex&&ex!=='null'?new Date(ex*1000).toLocaleDateString():'No expiry';
+   $('#hname').textContent=a.name||u;$('#m-exp').textContent=exp;$('#m-con').textContent=(ui.active_cons??0)+' / '+(ui.max_connections??'-');$('#m-st').textContent=ui.status||'Active';
+   closePlaylistForm();await loadCatalog();checkSaved();show('home');
+  }
+ }catch(e){$('#err').textContent=e.message;if($('#modal').classList.contains('hide')){
+  const i=store.get().findIndex(x=>acctKey(x)===acctKey(a));
   if(i>=0){health[i]={state:'error',text:e.message};paintHealth()}
  }}
- $('#go').disabled=false;$('#go').textContent='Save and connect'}
+ $('#go').disabled=false;$('#go').textContent=editingIndex==null?'Save and connect':'Save changes';
+}
 const K={live:['get_live_categories','get_live_streams'],vod:['get_vod_categories','get_vod_streams'],series:['get_series_categories','get_series']};
 const catalogTypes=[['live','Channels'],['vod','Movies'],['series','Series']];
 const nextFrame=()=>new Promise(resolve=>setTimeout(resolve,0));
@@ -422,8 +528,9 @@ $('#list').onclick=e=>{const ep=e.target.closest('.ep');if(ep){playUrl(ep.datase
  if(e.target.id==='back'){renderList();return}
  const it=e.target.closest('.it');if(!it)return;const x=items[it.dataset.i];addHist(tab,x.stream_id||x.series_id);
  document.querySelectorAll('.it.on').forEach(n=>n.classList.remove('on'));it.classList.add('on');
- if(tab==='live'){if(multi)addToMulti(x);else playLive(x)}else if(tab==='vod')playUrl(mediaUrl('movie',x.stream_id,x.container_extension||'mp4'),false,{title:x.name,img:x.stream_icon,desc:x.rating?'Rating '+x.rating:''});
- else openSeries(x)};
+  if(tab==='live'){if(multi)addToMulti(x);else playLive(x)}else if(tab==='vod')playUrl(x.direct_url||mediaUrl('movie',x.stream_id,x.container_extension||'mp4'),false,{title:x.name,img:x.stream_icon,desc:x.rating?'Rating '+x.rating:''});
+  else if(x.direct_url)playUrl(x.direct_url,false,{title:x.name,img:x.cover});
+  else openSeries(x)};
 
 async function openSeries(s){const L=$('#list');L.className='poster';L.innerHTML='<div class="msg">Loading…</div>';
  try{const j=await api('get_series_info','&series_id='+s.series_id);const eps=j.episodes||{};
@@ -433,15 +540,36 @@ async function openSeries(s){const L=$('#list');L.className='poster';L.innerHTML
   L.innerHTML=h;const p=j.info&&j.info.plot;if(p)info({title:s.name,desc:p})}
  catch(e){L.innerHTML='<div class="msg">Could not load episodes.</div>'}}
 
-let single=null,selectedLive=null,multi=null;
+let single=null,selectedLive=null,multi=null,vodTimer=null,vodRun=0;
 function stop(){
+ vodRun++;if(vodTimer!=null){clearTimeout(vodTimer);vodTimer=null}
  if(single){single.destroy();single=null}
- v.onplaying=v.onerror=null;v.pause();v.removeAttribute('src');v.load();
+ v.onplaying=v.onerror=v.onwaiting=null;v.pause();v.removeAttribute('src');v.load();
  $('#play-status').hidden=true;selectedLive=null;
 }
 function info(o){$('#nfo').innerHTML=`<div class="ih">${o.img?`<img class="lg" src="${esc(o.img)}" onerror="this.remove()">`:''}<h3>${esc(o.title)}</h3></div><div class="d">${esc(o.desc||'')}</div>`}
-function playUrl(u,live,meta){stop();info(meta||{title:''});v.src=u;v.play().catch(()=>{});
- v.onerror=()=>info({title:meta?.title||'',desc:'This stream could not be played. The format may be unsupported (try another title) or the server refused the connection.'})}
+function playUrl(u,live,meta){
+ stop();info(meta||{title:''});
+ const run=vodRun,st=$('#play-status');st.hidden=false;st.textContent='Loading…';
+ let failures=0,lastTime=0;
+ const retry=()=>{
+  if(run!==vodRun)return;
+  failures++;
+  if(failures>5){st.textContent='Stream unavailable';info({title:meta?.title||'',desc:'This stream could not be played. The format may be unsupported (try another title) or the server refused the connection.'});return}
+  st.textContent='Reconnecting · '+failures+'/5';
+  vodTimer=setTimeout(()=>{
+   vodTimer=null;if(run!==vodRun)return;
+   const resume=lastTime;
+   v.src=u;
+   if(resume>1)v.addEventListener('loadedmetadata',()=>{if(run===vodRun)try{v.currentTime=resume}catch{}},{once:true});
+   v.play().catch(()=>{});
+  },Math.min(8000,1000*2**(failures-1)));
+ };
+ v.onplaying=()=>{if(run===vodRun){st.textContent='Playing';if(v.currentTime>0)lastTime=v.currentTime;failures=0}};
+ v.onwaiting=()=>{if(run===vodRun)st.textContent='Buffering…'};
+ v.onerror=()=>{if(run===vodRun){lastTime=v.currentTime||lastTime;retry()}};
+ v.src=u;v.play().catch(()=>{});
+}
 let VER='',guideFor=null,rec=0,nq=[],run=0;const np={};
 const fmtT=s=>new Date(s*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:localStorage.getItem('pulse_12')==='1'});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);nq.push(e.target);pump()}}),{rootMargin:'200px'});
@@ -456,6 +584,7 @@ async function xmlProgrammes(url,x,n){
 async function programmes(x){
  const id=encodeURIComponent(x.stream_id), n=Date.now()/1000;
  if(A.guideUrl){try{const rows=await xmlProgrammes(A.guideUrl,x,n);if(rows.length)return rows}catch{}}
+ if(acctType(A)!=='xtream')return [];
  for(const action of ['get_simple_data_table','get_short_epg']){
   try{const j=await api(action,'&stream_id='+id+(action==='get_short_epg'?'&limit=12':''));
    const rows=PulseGuide.current(PulseGuide.normalize(j.epg_listings),n);if(rows.length)return rows}catch{}
@@ -463,7 +592,7 @@ async function programmes(x){
  try{return await xmlProgrammes(`${base}/xmltv.php?username=${encodeURIComponent(A.user)}&password=${encodeURIComponent(A.pass)}`,x,n)}catch{}
  return []
 }
-async function fetchNow(x){const k=x.stream_id;if(k in np)return np[k];
+async function fetchNow(x){if(acctType(A)!=='xtream')return '';const k=x.stream_id;if(k in np)return np[k];
  try{const j=await api('get_short_epg','&stream_id='+encodeURIComponent(k)+'&limit=3');
   const n=Date.now()/1000,e=PulseGuide.normalize(j.epg_listings).find(p=>p.start<=n&&p.end>n);
   return np[k]=e?.title||''}catch{return ''}
@@ -477,9 +606,13 @@ function liveInfo(x){
  $('#epg').insertAdjacentHTML('beforebegin','<h4 class="guide-title">Channel guide</h4>');
  guideFor=x.stream_id;guide(x);
 }
-function liveFormat(){return localStorage.getItem('pulse_fmt')==='ts'?'ts':'hls'}
+function liveFormat(){const v=localStorage.getItem('pulse_fmt');return v==='ts'||v==='flv'?v:'hls'}
 function liveSession(video,x,status){
- return PulsePlayback.create(video,f=>mediaUrl('live',x.stream_id,f==='hls'?'m3u8':'ts'),
+ if(x.direct_url){
+  const fmt=PulseFormats.detectStreamFormat(x.direct_url,liveFormat());
+  return PulsePlayback.create(video,()=>x.direct_url,{format:fmt,fixedFormat:true,onStatus:status});
+ }
+ return PulsePlayback.create(video,f=>mediaUrl('live',x.stream_id,f==='hls'?'m3u8':f==='flv'?'flv':'ts'),
   {format:liveFormat(),onStatus:status});
 }
 function isTvUi(){return document.documentElement.classList.contains('tv') || /AFT[A-Z0-9]+|Android TV|GoogleTV|Fire TV|SmartTV|PulseTV/i.test(navigator.userAgent)}
@@ -545,7 +678,7 @@ addEventListener('keydown',e=>{if(['INPUT','BUTTON','SELECT','TEXTAREA'].include
  else if(e.key==='m')video.muted=!video.muted;else if(e.key===' '){e.preventDefault();video.paused?video.play().catch(()=>{}):video.pause()}});
 
 function renderSet(){const f=liveFormat(),t=localStorage.getItem('pulse_12')==='1';
- const T=[['pl','Change playlist',''],['guide','Custom XMLTV guide',A?.guideUrl?'Configured':'Optional'],['pin','Parental control',pin()?'PIN on':'Off'],['lang','Live stream format',{hls:'HLS',ts:'MPEG-TS'}[f]],
+ const T=[['pl','Change playlist',''],['guide','Custom XMLTV guide',A?.guideUrl?'Configured':'Optional'],['pin','Parental control',pin()?'PIN on':'Off'],['lang','Live stream format',{hls:'HLS',ts:'MPEG-TS',flv:'HTTP-FLV'}[f]],
  ['hl','Hide live categories',''],['hv','Hide movie categories',''],['hs','Hide series categories',''],
  ['cl','Clear history: channels',''],['cv','Clear history: movies',''],['cs','Clear history: series',''],
  ['tf','Time format',t?'12-hour':'24-hour'],['wipe','Remove all playlists',''],['about','Version',VER?'v'+VER:'']];
@@ -562,7 +695,7 @@ $('#sgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const 
  }
  if(k==='lang'){
   const current=liveFormat();
-  dlg('Live stream format','<label for="format-choice">Playback format</label><select id="format-choice"><option value="hls">HLS</option><option value="ts">MPEG-TS</option></select>','Save',()=>{
+  dlg('Live stream format','<label for="format-choice">Playback format</label><select id="format-choice"><option value="hls">HLS</option><option value="ts">MPEG-TS</option><option value="flv">HTTP-FLV</option></select>','Save',()=>{
    localStorage.setItem('pulse_fmt',$('#format-choice').value);renderSet()
   });$('#format-choice').value=current;return;
  }

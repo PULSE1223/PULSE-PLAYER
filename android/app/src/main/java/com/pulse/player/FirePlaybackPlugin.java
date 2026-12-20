@@ -15,8 +15,11 @@ public class FirePlaybackPlugin extends Plugin {
         String url = call.getString("url", "");
         String format = call.getString("format", "hls");
         Uri uri = Uri.parse(url);
-        if (!("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
-                || uri.getHost() == null || !("hls".equals(format) || "ts".equals(format) || "progressive".equals(format))) {
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+        boolean validScheme = "http".equals(scheme) || "https".equals(scheme) || "rtsp".equals(scheme) || "rtsps".equals(scheme);
+        boolean validFormat = "hls".equals(format) || "ts".equals(format) || "flv".equals(format)
+                || "dash".equals(format) || "rtsp".equals(format) || "progressive".equals(format) || "direct".equals(format);
+        if (!validScheme || uri.getHost() == null || !validFormat) {
             call.reject("Invalid stream address or format.");
             return;
         }

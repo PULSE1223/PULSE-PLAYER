@@ -54,7 +54,7 @@ header input{width:clamp(80px,15vw,180px)}
 .tv main{min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr) minmax(0,1fr)}
 .tv #cats,.tv #list,.tv #side{min-width:0;min-height:0}
 .tv #side{overflow:auto}
-.tv #v{max-height:52vh}
+.tv #v{max-height:34vh}
 .tv .plw{height:100%;padding:clamp(18px,4vh,60px) 5vw}
 .tv .plr{width:min(1100px,100%)}
 .tv #multi-tools,.tv #multi-grid{display:none!important}

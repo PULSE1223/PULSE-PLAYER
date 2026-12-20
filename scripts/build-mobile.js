@@ -4,7 +4,7 @@ const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'www');
 fs.mkdirSync(out, { recursive: true });
 const assets = [
-  'guide.js', 'fullscreen.js', 'playback.js', 'playlist-check.js', 'logo.svg', 'mobile/mobile.css', 'mobile/mobile.js',
+  'guide.js', 'fullscreen.js', 'playback.js', 'playlist-check.js', 'playlist-formats.js', 'logo.svg', 'mobile/mobile.css', 'mobile/mobile.js',
   'node_modules/hls.js/dist/hls.min.js',
   'node_modules/mpegts.js/dist/mpegts.js',
   'node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2',

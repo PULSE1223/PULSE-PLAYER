@@ -1,4 +1,4 @@
-/* Live playback with automatic recovery. */
+/* Live playback with HLS, MPEG-TS, HTTP-FLV, DASH, direct formats, and automatic recovery. */
 (function (root, factory) {
   const api=factory();
   if(typeof module==='object' && module.exports)module.exports=api;
@@ -11,11 +11,22 @@
   const tsConfig={enableWorker:true,enableStashBuffer:true,stashInitialSize:1024*1024,
     lazyLoad:false,liveBufferLatencyChasing:false,autoCleanupSourceBuffer:true,
     autoCleanupMaxBackwardDuration:30,autoCleanupMinBackwardDuration:15};
+  const validFormats=new Set(['hls','ts','flv','dash','direct']);
+  function nextFormat(current){
+    if(current==='hls')return 'ts';
+    if(current==='ts')return 'hls';
+    if(current==='flv')return 'hls';
+    return current;
+  }
   function create(video,urlFor,options={}){
-    const Hls=options.Hls||globalThis.Hls, tsLib=options.mpegts||globalThis.mpegts;
+    const Hls=options.Hls||globalThis.Hls;
+    const tsLib=options.mpegts||globalThis.mpegts;
+    const dashLib=options.dashjs||globalThis.dashjs;
     const status=options.onStatus||(()=>{});
-    let format=options.format==='ts'?'ts':'hls', failures=0, generation=0;
-    let hls=null,ts=null,closed=false,recovering=false;
+    const fixedFormat=Boolean(options.fixedFormat);
+    let format=validFormats.has(options.format)?options.format:'hls';
+    let failures=0,generation=0;
+    let hls=null,ts=null,dash=null,closed=false,recovering=false;
     let retryTimer=null,stallTimer=null,stableTimer=null;
     function clearTimers(){
       clearTimeout(retryTimer);clearTimeout(stallTimer);clearTimeout(stableTimer);
@@ -25,6 +36,7 @@
       generation++;
       if(hls){const p=hls;hls=null;try{p.destroy()}catch{}}
       if(ts){const p=ts;ts=null;try{p.destroy()}catch{}}
+      if(dash){const p=dash;dash=null;try{p.reset()}catch{}}
       video.pause();video.removeAttribute('src');video.load();
     }
     function armStall(ms){
@@ -37,8 +49,14 @@
       // Invalidate callbacks from the failed player before scheduling recovery.
       generation++;
       if(failures>=5){
-        format=format==='hls'?'ts':'hls';failures=0;
-        status('Switching to '+format.toUpperCase()+'…');
+        failures=0;
+        const alt=fixedFormat?format:nextFormat(format);
+        if(alt!==format){
+          format=alt;
+          status('Switching to '+format.toUpperCase()+'…');
+        }else{
+          status('Reconnecting · 5/5');
+        }
       }else status('Reconnecting · '+failures+'/5');
       retryTimer=setTimeout(start,Math.min(8000,1000*2**Math.max(0,failures-1)));
     }
@@ -54,10 +72,17 @@
           hls.loadSource(urlFor(format));hls.attachMedia(video);
         }else if(format==='hls'&&video.canPlayType('application/vnd.apple.mpegurl')){
           video.src=urlFor(format);
-        }else if(format==='ts'&&tsLib?.isSupported()){
-          ts=tsLib.createPlayer({type:'mpegts',isLive:true,url:urlFor(format)},{...tsConfig});
+        }else if((format==='ts'||format==='flv')&&tsLib?.isSupported()){
+          const type=format==='flv'?'flv':'mpegts';
+          ts=tsLib.createPlayer({type,isLive:true,url:urlFor(format)},{...tsConfig});
           ts.on(tsLib.Events.ERROR,()=>{if(current())failure()});
           ts.attachMediaElement(video);ts.load();
+        }else if(format==='dash'&&dashLib?.MediaPlayer){
+          dash=dashLib.MediaPlayer().create();
+          dash.on?.(dashLib.MediaPlayer.events?.ERROR||'error',()=>{if(current())failure()});
+          dash.initialize(video,urlFor(format),true);
+        }else if(format==='dash'||format==='direct'){
+          video.src=urlFor(format);
         }else{failure();return}
         Promise.resolve(video.play()).catch(e=>{
           if(!current())return;

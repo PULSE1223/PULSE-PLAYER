@@ -1,7 +1,7 @@
 (() => {
   const tv = /AFT[A-Z0-9]+|Android TV|GoogleTV|Fire TV|SmartTV|PulseTV/i.test(navigator.userAgent);
   if (tv) document.documentElement.classList.add('tv');
-  const selectors = 'button,input,select,.it,.pc,.ep';
+  const selectors = 'button:not(#hm):not(.corner),input,select,.it,.pc,.ep';
   const video = document.querySelector('#v');
   video.setAttribute('playsinline', '');
   video.setAttribute('webkit-playsinline', '');
