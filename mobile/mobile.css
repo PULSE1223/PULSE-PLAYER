@@ -39,3 +39,22 @@ header input{width:clamp(80px,15vw,180px)}
 .tv #tv-fullscreen{display:block;align-self:center;margin:6px}
 .tv #cats button,.tv #list.live .it{font-size:17px;padding:12px 8px}
 .tv :focus{outline:3px solid #4da3ff!important;outline-offset:-3px;background-color:#17283a}
+/* Use the entire TV viewport, including on displays with a large WebView density. */
+.tv,.tv body{width:100%;height:100%;margin:0;overflow:hidden}
+.tv body{padding:0}
+.tv #home,.tv #app,.tv .screen{width:100%;height:100%}
+.tv #home{padding:clamp(12px,3vh,48px) 5vw;gap:clamp(12px,3vh,40px);justify-content:safe center}
+.tv .hl,.tv .hr{width:min(1100px,100%);flex-shrink:0}
+.tv .home-mark{width:clamp(64px,12vh,150px);height:clamp(64px,12vh,150px)}
+.tv .hl .brand{gap:clamp(6px,1.5vh,20px)}
+.tv .idx{margin-top:clamp(10px,2vh,28px)}
+.tv .idx button{font-size:clamp(34px,6vh,88px);padding:clamp(8px,2vh,28px) 0}
+.tv #app{grid-template-rows:auto minmax(0,1fr)}
+.tv header{min-height:clamp(48px,8vh,100px)}
+.tv main{min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr) minmax(0,1fr)}
+.tv #cats,.tv #list,.tv #side{min-width:0;min-height:0}
+.tv #side{overflow:auto}
+.tv #v{max-height:52vh}
+.tv .plw{height:100%;padding:clamp(18px,4vh,60px) 5vw}
+.tv .plr{width:min(1100px,100%)}
+.tv #multi-tools,.tv #multi-grid{display:none!important}

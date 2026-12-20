@@ -1,175 +1,93 @@
-# Pulse Player
-
 <p align="center">
-  <img src="logo.svg" width="104" height="104" alt="Pulse Player heartbeat and play logo">
+  <img src="logo.svg" width="96" height="96" alt="Pulse Player logo">
 </p>
 
-## Firestick / Fire TV
+<h1 align="center">Pulse Player</h1>
 
 <p align="center">
-  <strong>Downloader code</strong><br>
-  <strong>6711683</strong>
+  A fast, clean, open-source IPTV player for Xtream Codes — built for Windows, macOS, Linux, Android, and Fire TV.
 </p>
 
-Install **Downloader by AFTVnews** on your Fire TV, open it and enter **6711683**. Download and install Pulse Player. You may need to allow installation from unknown apps.
+<p align="center">
+  <strong>No ads. No subscriptions. No paywalls. Just your playlists.</strong>
+</p>
 
-The Android APK works on compatible Fire OS devices. Fire TV devices running Vega OS cannot install Android APKs. You can also [download the latest Android APK directly](https://github.com/PULSE1223/PULSE-PLAYER/releases/latest/download/Pulse-Player-Android.apk).
+<p align="center">
+  <img src="docs/pulse-player-home.png" alt="Pulse Player home screen" width="760">
+</p>
 
-Pulse Player is an open-source player for Xtream Codes services. Browse Live TV, Movies and Series, and manage multiple playlists in one app. The release workflow targets Windows, macOS, Linux and Android.
+> **Note:** Pulse Player is a media player only. It does not provide any channels, movies, series, or subscriptions. You need your own Xtream Codes account from a provider, and you should only watch content you have the right to access.
 
-Pulse Player provides no channels, content or subscriptions. You need an account from a provider and should only use content you have the right to watch.
+---
 
-## Screenshots
+## Download
 
-### Home
+Get the latest version from the [Releases page](https://github.com/djs122/PULSE-PLAYER/releases/latest):
 
-![Pulse Player home screen](docs/pulse-player-home.png)
+| Platform | Download | Notes |
+| --- | --- | --- |
+| **Firestick / Fire TV** | Downloader code: **`6711683`** | Install *Downloader by AFTVnews*, enter **6711683**, and install the APK. Requires Fire OS (not Vega OS). |
+| **Android & Android TV** | [`Pulse-Player-Android.apk`](https://github.com/djs122/PULSE-PLAYER/releases/latest/download/Pulse-Player-Android.apk) | Works on phones, tablets, and Android TV. Allow installing from unknown sources if prompted. |
+| **Windows** | [`Pulse-Player-Setup.exe`](https://github.com/djs122/PULSE-PLAYER/releases/latest/download/Pulse-Player-Setup.exe) | x64 installer with Desktop and Start Menu shortcuts. |
+| **macOS** | [`.dmg` (Intel & Apple Silicon)](https://github.com/djs122/PULSE-PLAYER/releases/latest) | Drag Pulse Player to Applications. |
+| **Linux** | [`.AppImage` (x64)](https://github.com/djs122/PULSE-PLAYER/releases/latest) | Make the file executable and launch it. |
 
-### Live TV
+*Unsigned desktop builds may show a Windows SmartScreen or macOS Gatekeeper warning on first launch — always verify you downloaded from the official GitHub Releases page.*
 
-![Pulse Player live TV screen with categories, player and channels](docs/pulse-player-browse.png)
+---
 
-## Download and install
-
-Download **Pulse-Player-Setup.exe** from the [latest release](https://github.com/djs122/PULSE-PLAYER/releases/latest/download/Pulse-Player-Setup.exe). Previous versions are available on the [Releases page](https://github.com/djs122/PULSE-PLAYER/releases).
-
-The Windows x64 installer lets you choose an installation folder and creates Desktop and Start Menu shortcuts. It installs for all users and may request administrator access.
-
-Builds made without signing credentials are unsigned. Windows may display a SmartScreen warning. Check the release source before deciding whether to run the installer.
-
-## Get started
+## Getting Started
 
 1. Open Pulse Player and select **Add playlist**.
-2. Enter a playlist name, your provider’s server URL, username and password.
-3. Select **Save and connect**.
-4. Choose **Live TV**, **Movies** or **Series** from Home.
+2. Enter a playlist name, your provider’s **Server URL**, **Username**, and **Password**.
+3. Select **Save and connect** — Pulse verifies your login and loads your catalog with live progress bars.
+4. Pick **Live TV**, **Movies**, or **Series** from the Home screen and start watching.
 
-In Live TV, select a category and channel to start playback. The channel guide appears below the player when your provider supplies programme data. Use the search field to filter the current category.
+---
 
-Use **Playlists** to switch accounts. At every startup, Pulse contacts each saved server and checks the login again. The playlist screen shows whether the login was verified, rejected, or the server could not be reached. Select **Check again** to retry. Opening a playlist also performs a fresh check. A connection failure can mean an incorrect URL, an offline server, or a network problem.
+## Features
 
-**Settings** includes the live stream format, category visibility, viewing history, time format and a parental PIN for adult categories.
+- **Cross-Platform Experience** — One unified, clean interface across **Windows, macOS, Linux, Android phones/tablets, Android TV, and Fire TV**.
+- **Live TV, Movies & Series** — Browse your full Xtream Codes catalog with instant category filtering and search.
+- **Smart Auto-Reconnecting Playback** — Automatically retries dropped live streams with smooth backoff and switches between **HLS** and **MPEG-TS** after 5 consecutive failures.
+- **True Full-Screen Mode** — Distraction-free full-screen playback across desktop, mobile, and TV. On Fire TV and Android TV, press **Back** on the remote to exit cleanly.
+- **Multi-View (2 or 4 Streams)** — Watch up to 4 live channels at once on desktop and mobile with independent audio selection (**Listen**), channel swapping, and quick exit back to single view.
+- **TV-Optimized Performance** — Built for remotes and D-pads with clear focus highlights and fast category-by-category loading so large playlists stay snappy on TV boxes.
+- **Multiple Playlists & Health Checks** — Save, edit, and switch between multiple accounts easily. At startup, Pulse checks each saved server and shows whether the login is connected, rejected, or unreachable.
+- **Program Guide (EPG) & Custom XMLTV** — Automatically loads Xtream programme tables and short EPGs, falls back to provider XMLTV, and supports adding your own custom XMLTV URL.
+- **Parental Controls & Privacy Options** — Lock adult categories with a 4-digit PIN, hide unwanted categories, manage viewing history per section, and toggle 12-hour or 24-hour time format.
 
-To edit a saved playlist, open **Playlists** and select the pencil beside it. Update the name, server URL, username or password and select **Save changes**. If the connection details changed, select the playlist again to reconnect.
+---
 
-## Live playback and multi-view
+## How Pulse Player Compares
 
-Under **Settings → Live stream format**, choose **Auto**, **HLS**, or **MPEG-TS**. Auto evaluates each channel separately. New channels start with MPEG-TS, then try HLS when playback fails, repeatedly stalls, or the player detects a missing audio track. Where HLS provides programme timestamps, the player also checks for large delays. A stable format with a detected audio track is remembered for that channel. The player cannot measure upstream delay when timestamps are unavailable or confirm that an audio track contains audible sound.
+| Feature | Pulse Player | TiviMate | IPTV Smarters Pro | VLC | Kodi |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **Free with no paywall / ads** | **Yes** | Limited (paid Pro) | Ads / paid tiers | Yes | Yes |
+| **Open-source** | **Yes (MIT)** | No | No | Yes | Yes |
+| **Windows, macOS & Linux** | **Native app** | No (Android only) | Limited / dated | Yes | Yes |
+| **Android, Android TV & Fire TV** | **Yes** | Yes | Yes | Yes | Yes |
+| **Built-in Xtream Codes login** | **Yes** | Yes | Yes | No | Add-on required |
+| **Multi-view (2 or 4 channels)** | **Free** | Paid Pro | Limited | No | No |
+| **Auto-reconnect & format switch** | **Yes (HLS ↔ TS)** | Partial | Manual | No | Add-on dependent |
+| **Startup playlist health checks** | **Yes** | No | No | No | No |
+| **Clean, clutter-free UI** | **Yes** | Good | Cluttered | Basic | Complex setup |
 
-Use **Go live** to return to the buffered live edge, **Sound on** to restore volume, or **Try other format** to switch manually in Auto mode. In multi-view, each tile has its own **Go live** button and **Listen** selects the audio feed. Stream codecs, provider delays, bandwidth and device performance still affect playback.
+### Why Pulse Player is better
 
-In Live TV, select **Multi-view** to watch two or four channels. Choose **Select** on a view and then choose a channel from the channel list. **Listen** selects the audio feed, and **Remove** clears a view. Select **Single view** to return to one player. Multiple streams use more bandwidth and may exceed your provider’s simultaneous connection limit. Some phones and TVs may struggle with four streams.
+- **Zero lock-in, zero upsells:** Features like multi-view, playlist editing, multiple accounts, and parental PINs are included free — not locked behind a Pro subscription like TiviMate or wrapped in ads like IPTV Smarters.
+- **Every device, one player:** Unlike TiviMate (Android-only), Pulse runs natively on **Windows, macOS, Linux, Android, and Fire TV** with the same clean layout and controls.
+- **Faster setup than Kodi & VLC:** No add-ons, M3U wrangling, or confusing skins — enter your Xtream Codes login and watch in seconds.
+- **Built for real-world streams:** Automatic reconnection with backoff and HLS/MPEG-TS fallback keeps live TV running smoothly when a provider hiccups, and category-level loading keeps huge playlists responsive on Fire TV.
 
-## Build from source
+---
 
-On Windows, install Node.js 24 and npm, then run
+## Privacy & Security
 
-```powershell
-npm install
-npm start
-```
+Use `https://` provider URLs whenever your provider supports them. Playlist details are stored locally on your device only and are never sent to Pulse Player servers — Pulse connects directly to the provider you configure.
 
-To build the x64 NSIS installer, run
-
-```powershell
-npm run dist
-```
-
-The installer is written to `dist/Pulse-Player-Setup.exe`. You can also use `RUN-DEV.bat` or `BUILD-INSTALLER.bat` to install dependencies and run the corresponding command.
-
-On macOS, run `npm run dist:mac` to create Intel and Apple Silicon DMGs. On Linux, run `npm run dist:linux` to create an x64 AppImage. Both commands write to `dist/`.
-
-## Releases and signing
-
-The [release workflow](.github/workflows/release.yml) builds Windows, Android, macOS and Linux when a matching `v*` tag is pushed. The installer, APK, DMGs and AppImage are attached to the same GitHub release after all builds succeed.
-
-Authenticode signing requires a trusted code-signing certificate and access to its private key or an authorized signing service. The workflow accepts an optional certificate through `WINDOWS_CSC_LINK` and `WINDOWS_CSC_KEY_PASSWORD` Actions secrets. Without them, the installer is unsigned. Never commit a private key or password. Verify the resulting installer with `Get-AuthenticodeSignature`. A valid signature can help establish publisher reputation, and SmartScreen warnings may still occur.
-
-See [electron-builder’s signing documentation](https://www.electron.build/v26/docs/features/code-signing/) and [Microsoft’s SmartScreen guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
-
-## Mobile and TV
-
-The Capacitor project in `android/` shares the player interface. Phones use a compact layout, tablets use the wider browse layout, and Android TV and Fire TV support directional-pad focus and selection. Android includes a TV launcher entry and banner.
-
-With Node.js 24 installed, prepare the web assets with
-
-```sh
-npm ci
-npm run build:mobile
-npx cap sync android
-```
-
-For a debug APK, install Android Studio, the Android SDK and JDK 21, then run
-
-```sh
-cd android
-./gradlew assembleDebug
-```
-
-On Windows use `gradlew.bat assembleDebug`. The APK is in `android/app/build/outputs/apk/debug/`. Test on a phone, tablet and Fire TV before distributing. Playback depends on the device WebView, codecs and provider stream formats. HLS generally offers the best mobile compatibility.
-
-### Automatic Windows and Android releases
-
-The [release workflow](.github/workflows/release.yml) builds the Windows installer and Android APK in parallel. Once both succeed, it attaches `Pulse-Player-Setup.exe` and `Pulse-Player-Android.apk` to the same GitHub release.
-
-Configure Android signing once. Install GitHub CLI and JDK 21, sign in with an account that can manage repository Actions secrets, then run
-
-```powershell
-gh auth login
-npm run setup:android-signing
-```
-
-The setup command prompts for a keystore password, creates a release key in your home directory and uploads the signing secrets to GitHub. It refuses to overwrite existing Android signing secrets. Back up `~/.pulse-player-signing/pulse-release.p12` and its password securely. Future updates must use the same key.
-
-The workflow expects these repository Actions secrets.
-
-- `PULSE_ANDROID_KEYSTORE_BASE64` contains the base64-encoded release keystore.
-- `PULSE_ANDROID_STORE_PASSWORD` contains its password.
-- `PULSE_ANDROID_KEY_ALIAS` identifies the signing key.
-- `PULSE_ANDROID_KEY_PASSWORD` contains the key password.
-
-Android version names and codes are derived from `package.json`. Without signing secrets, the release workflow stops before publishing. The [Android checks workflow](.github/workflows/mobile-check.yml) still produces a debug APK as a workflow artifact.
-
-To release after configuring signing, choose a new version and commit it. For example
-
-```powershell
-npm version 1.7.2 --no-git-tag-version
-git add .
-git commit -m "Release 1.7.2"
-git pull origin main --no-rebase --no-edit
-git push origin main
-git tag v1.7.2
-git push origin v1.7.2
-```
-
-Choose an unused version and tag. Open **Actions** to monitor the build and **Releases** to download the files. The workflow uploads them automatically after all jobs succeed. To upload manually, open the release on GitHub, select **Edit**, attach the files and save.
-
-The macOS builds are currently distributed without a trusted Developer ID signature or notarization. Public distribution may trigger Gatekeeper warnings. Configure Apple Developer ID signing and notarization before treating the DMGs as production-ready.
-
-Windows builds remain unsigned unless you configure `WINDOWS_CSC_LINK` and `WINDOWS_CSC_KEY_PASSWORD` as Actions secrets for a compatible trusted code-signing certificate. The workflow requires signing when a certificate is supplied.
-
-For Amazon Appstore distribution, submit the signed APK through the Amazon developer portal and complete device compatibility and store review. Direct installation on Fire TV requires the device’s applicable sideloading permissions.
-
-
-## Channel guides
-
-Pulse Player requests the Xtream programme table, then the short EPG. If neither supplies current or upcoming programmes, it tries the provider’s XMLTV endpoint. You can also enter a provider-supplied XMLTV URL under **Settings → Custom XMLTV guide**. A configured custom guide is tried first for that playlist. XMLTV channels are matched by EPG ID or exact display name. XMLTV responses are cached for the connected session. Some providers omit guide data for event channels or use different channel names, so those channels may still have no guide.
-
-Use HTTPS provider URLs where possible. HTTP connections can expose credentials and stream traffic. Playlist credentials are currently stored in the app’s local web storage. Review secure storage and privacy requirements before public distribution.
-
-## Testing
-
-Run `npm test` for the automated guide, playlist and playback tests. For a local Electron playback smoke test, install FFmpeg with H.264 and AAC encoding support and point to its executable.
-
-```powershell
-$env:PULSE_TEST_FFMPEG = "C:\path\to\ffmpeg.exe"
-npm.cmd run test:electron
-```
-
-The smoke test opens a hidden Electron window and serves generated test streams on localhost. It checks decoded audio, live fallback, delayed feeds, multi-view, movies, episodes, settings and playlist validation. Test files stay under `node_modules/.cache/pulse-smoke/`. No real subscription is needed.
-
-The test window is muted. The build dependency overrides in `package.json` pin patched versions of glob, minimatch, semver and tar. When updating Electron Builder, review these overrides and rerun `npm audit`, the smoke test and installer builds.
+---
 
 ## License
 
-Pulse Player is released under the [MIT license](LICENSE). It uses Electron, hls.js, mpegts.js and IBM Plex fonts. Their respective licenses apply.
+Released under the [MIT License](LICENSE). Built with Electron, Capacitor, hls.js, mpegts.js, and IBM Plex fonts.

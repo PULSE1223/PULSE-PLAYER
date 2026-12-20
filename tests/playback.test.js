@@ -27,59 +27,57 @@ function libraries(){
   }};
   return {Hls,mpegts,instances,transport};
 }
-test('auto falls back to HLS and releases resources on destroy',t=>{
+test('default stays on HLS after a fatal error and releases resources',()=>{
   const v=video(),libs=libraries(),states=[];
   const s=create(v,f=>'stream.'+f,{...libs,onStatus:x=>states.push(x)});
-  t.after(()=>s.destroy());s.start();
-  assert.equal(libs.transport[0].src.url,'stream.ts');
-  libs.transport[0].error();
-  assert.equal(libs.transport[0].destroyed,true);
-  assert.equal(libs.instances[0].url,'stream.hls');
-  v.emit('playing');assert.equal(states.at(-1),'Live · HLS');
+  s.start();assert.equal(libs.instances[0].url,'stream.hls');
+  libs.instances[0].error(null,{fatal:true,type:'network'});
+  assert.equal(libs.transport.length,0);assert.match(states.at(-1),/Reconnecting/);
   s.destroy();assert.equal(libs.instances[0].destroyed,true);assert.equal(v.handlers.size,0);
 });
-test('starts with the learned stream format and switches after repeated stalls',t=>{
-  const libs=libraries(),v=video(),s=create(v,f=>f,{...libs,preferredFormat:'hls'});
-  t.after(()=>s.destroy());s.start();assert.equal(libs.instances[0].url,'hls');
-  v.emit('playing');v.emit('waiting');v.emit('waiting');v.emit('waiting');
-  assert.equal(libs.instances[0].destroyed,true);assert.equal(libs.transport[0].src.url,'ts');
+
+test('repeated stalls do not switch or seek',()=>{
+  const libs=libraries(),v=video(),s=create(v,f=>f,{...libs,format:'hls'});
+  s.start();v.emit('playing');v.emit('waiting');v.emit('waiting');v.emit('waiting');
+  assert.equal(libs.instances[0].destroyed,undefined);assert.equal(libs.transport.length,0);
+  assert.equal(v.currentTime,0);s.destroy();
 });
-test('tries the alternate format when the first has no audio',t=>{
-  t.mock.timers.enable({apis:['setTimeout','setInterval']});
-  const libs=libraries(),v=video(),s=create(v,f=>f,{...libs});
-  t.after(()=>s.destroy());s.start();libs.transport[0].events.info({hasAudio:false});
-  t.mock.timers.tick(12000);
-  assert.equal(libs.transport[0].destroyed,true);assert.equal(libs.instances[0].url,'hls');
-});
-test('go live seeks to the buffered edge and manual switching respects fixed format',t=>{
+
+test('missing audio does not switch formats',()=>{
   const libs=libraries(),v=video(),s=create(v,f=>f,{...libs,format:'ts'});
-  t.after(()=>s.destroy());s.start();
-  v.buffered={length:1,start:()=>0,end:()=>50};s.goLive();assert.equal(v.currentTime,48.5);
-  s.tryOther();assert.equal(libs.instances.length,0);
+  s.start();libs.transport[0].events.info?.({hasAudio:false});
+  assert.equal(libs.transport[0].destroyed,undefined);assert.equal(libs.instances.length,0);s.destroy();
 });
-test('remembers only a stable format with detected audio',t=>{
-  t.mock.timers.enable({apis:['setTimeout','setInterval','Date'],now:100000});
-  const libs=libraries(),v=video(),preferred=[];
-  const s=create(v,f=>f,{...libs,onPreferred:f=>preferred.push(f)});
-  t.after(()=>s.destroy());s.start();v.emit('playing');
-  libs.transport[0].events.info({hasAudio:true});
-  for(let i=0;i<6;i++){v.currentTime+=4;t.mock.timers.tick(4000)}
-  assert.deepEqual(preferred,['ts']);
+
+test('switches format after five consecutive failures',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const libs=libraries(),v=video(),s=create(v,f=>f,{...libs,format:'ts'});
+  s.start();
+  for(const delay of [1000,2000,4000,8000,1000]){
+    libs.transport.at(-1).error();t.mock.timers.tick(delay);
+  }
+  assert.equal(libs.instances.length,1);s.destroy();
 });
-test('returns to a playable feed if the alternate fails',t=>{
-  t.mock.timers.enable({apis:['setTimeout','setInterval']});
-  const libs=libraries(),v=video(),s=create(v,f=>f,{...libs});
-  t.after(()=>s.destroy());s.start();v.emit('playing');
-  libs.transport[0].events.info({hasAudio:false});t.mock.timers.tick(12000);
-  libs.instances[0].error(null,{fatal:true,type:'network'});
-  assert.equal(libs.transport.length,2);
+
+test('retry keeps the selected format',()=>{
+  const libs=libraries(),v=video(),s=create(v,f=>f,{...libs,format:'ts'});
+  s.start();libs.transport[0].error();s.retry();
+  assert.equal(libs.transport[0].destroyed,true);assert.equal(libs.transport[1].src.url,'ts');
+  assert.equal(libs.instances.length,0);s.destroy();
 });
-test('fixed format does not switch and sessions remain independent',t=>{
+
+test('fatal HLS errors wait for a manual retry',()=>{
+  const libs=libraries(),v=video(),states=[],s=create(v,f=>f,{...libs,onStatus:x=>states.push(x)});
+  s.start();libs.instances[0].error(null,{fatal:true,type:'network'});
+  assert.match(states.at(-1),/Reconnecting/);assert.equal(libs.instances.length,1);
+  s.retry();assert.equal(libs.instances.length,2);s.destroy();
+});
+
+test('fixed format sessions remain independent',()=>{
   const libs=libraries(),a=video(),b=video(),states=[];
   const one=create(a,f=>f,{...libs,format:'hls',onStatus:s=>states.push(s)});
   const two=create(b,f=>f,{...libs,format:'ts'});
-  t.after(()=>{one.destroy();two.destroy()});one.start();two.start();
-  libs.instances[0].error(null,{fatal:true,type:'network'});
-  assert.equal(states.at(-1),'Stream unavailable');
-  assert.equal(libs.transport[0].destroyed,undefined);
+  one.start();two.start();libs.instances[0].error(null,{fatal:true,type:'network'});
+  assert.match(states.at(-1),/Reconnecting/);assert.equal(libs.transport[0].destroyed,undefined);
+  one.destroy();two.destroy();
 });

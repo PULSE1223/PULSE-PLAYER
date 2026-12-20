@@ -5,18 +5,6 @@
   const video = document.querySelector('#v');
   video.setAttribute('playsinline', '');
   video.setAttribute('webkit-playsinline', '');
-  if (tv) {
-    const fullscreen = document.querySelector('#tv-fullscreen');
-    fullscreen.hidden = false;
-    fullscreen.onclick = () => {
-      if (document.fullscreenElement) document.exitFullscreen?.();
-      else {
-        const active = document.querySelector('.multi-tile.selected video') || video;
-        if (active.requestFullscreen) active.requestFullscreen().catch(() => {});
-        else active.webkitEnterFullscreen?.();
-      }
-    };
-  }
   function prepare() {
     document.querySelectorAll('.it,.pc,.ep').forEach(el => {
       if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
@@ -29,6 +17,8 @@
   prepare();
   if (tv) document.addEventListener('click', () => setTimeout(prepare, 0));
   function visible(el) {
+    const expanded = document.querySelector('#side.pulse-expanded');
+    if (expanded && !expanded.contains(el)) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && !el.disabled && getComputedStyle(el).visibility !== 'hidden';
   }
@@ -51,6 +41,7 @@
     best?.focus();
   }
   window.PulseBack = () => {
+    if (window.PulseExitExpanded?.()) return true;
     const modal = document.querySelector('#modal'), dlg = document.querySelector('#dlg');
     if (!dlg.classList.contains('hide')) {dlg.classList.add('hide'); return true;}
     if (!modal.classList.contains('hide')) {modal.classList.add('hide'); return true;}
